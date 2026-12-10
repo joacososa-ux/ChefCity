@@ -177,6 +177,29 @@ main{padding:8px 16px;flex:1}
 .item .e{font-size:30px}
 .item b{display:block;font-family:Fraunces,serif;font-size:17px;font-weight:600}
 .item small{color:var(--muted)}
+.sw{position:relative;margin-bottom:10px;border-radius:18px;overflow:hidden;transition:height .25s ease,margin .25s ease,opacity .25s}
+.sw .item{margin:0;position:relative;z-index:1;touch-action:pan-y;transition:transform .28s cubic-bezier(.2,.85,.25,1),background .15s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sw .item.drag{transition:background .15s}
+.sw .item.press{background:var(--soft)}
+.sw .del{position:absolute;inset:0;background:#c9503a;color:#fff;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-right:22px;font-weight:600;font-size:14px;border-radius:18px;transition:background .15s}
+.sw .del svg{width:22px;height:22px;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.sw .del.go{background:#a8321f}.sw .del.go svg{transform:scale(1.25)}
+.sw.gone{height:0!important;margin-bottom:0;opacity:0}
+.lhint{font-size:12px;color:var(--muted);text-align:center;margin:-2px 0 12px}
+#mn{position:fixed;inset:0;z-index:35;background:rgba(40,25,15,0);display:flex;align-items:flex-end;justify-content:center;pointer-events:none;transition:background .25s}
+#mn.on{background:rgba(40,25,15,.45);pointer-events:auto}
+.mbox{width:100%;max-width:460px;background:var(--card);border-radius:24px 24px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.85,.25,1);box-shadow:0 -10px 30px rgba(40,20,5,.25)}
+#mn.on .mbox{transform:none}
+.mhead{display:flex;gap:12px;align-items:center;padding:4px 6px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.mhead .th{width:52px;height:52px;flex:0 0 52px;border-radius:12px}
+.mhead b{display:block;font-family:Fraunces,serif;font-size:17px}.mhead small{color:var(--muted);font-size:12.5px}
+.mopt{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;color:var(--ink);font:500 15.5px Inter,system-ui,sans-serif;padding:13px 10px;border-radius:12px;text-align:left;cursor:pointer}
+.mopt:active{background:var(--soft)}.mopt i{font-style:normal;width:24px;text-align:center;font-size:18px}
+.mopt.red{color:#c0392b}.mopt.cancel{justify-content:center;color:var(--muted);margin-top:4px;border-top:1px solid var(--line);border-radius:0}
+#undo{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:21;background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 6px 6px 16px;font-size:13px;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s;max-width:calc(100% - 32px);white-space:nowrap}
+#undo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#undo span{overflow:hidden;text-overflow:ellipsis}
+#undo button{border:0;background:var(--acc);color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:7px 12px;border-radius:99px;flex:none}
 .own{font-size:10px;background:var(--soft);color:var(--acc);padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:middle;font-family:Inter}
 .empty{text-align:center;color:var(--muted);padding:40px 20px}
 .add{width:100%;margin-bottom:14px}
@@ -248,6 +271,21 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
 .sheet textarea{min-height:90px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .hint{color:var(--muted);font-size:12px;font-weight:400}
+.imp{margin:6px 0 4px;border:1.5px dashed var(--acc);border-radius:16px;background:var(--soft);overflow:hidden}
+.imp>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.imp>summary::-webkit-details-marker{display:none}
+.imp>summary .ig{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(45deg,#f6a13a,#e1306c 55%,#8a3ab9)}
+.imp>summary small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.imp>summary::after{content:"›";margin-left:auto;font-size:22px;color:var(--muted);transition:transform .2s}
+.imp[open]>summary::after{transform:rotate(90deg)}
+.imp .in{padding:0 14px 14px}
+.imp label:first-child{margin-top:0}
+.imp textarea{min-height:120px}
+.imp .res{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+.imp .res b{color:var(--acc2)}
+.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,40%{background:#fff1c9}}
+.src{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,system-ui,sans-serif;color:var(--acc);text-decoration:none;margin:2px 0 0;line-height:var(--ln)}
 .sheet.paper{--ln:30px;background-color:#fdfbf2;color:#1f3a8a;font-family:Kalam,cursive;font-size:17px;line-height:var(--ln);
   background-image:linear-gradient(90deg,transparent 46px,#eea3a3 46px,#eea3a3 48px,transparent 48px),repeating-linear-gradient(180deg,transparent 0 calc(var(--ln) - 1px),#b8cfe6 calc(var(--ln) - 1px) var(--ln));
   background-attachment:local;background-position:0 4px;padding:var(--ln) 18px var(--ln) 60px}
@@ -274,7 +312,7 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
 .toast.on{opacity:1}
 </style>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div><div id="undo"><span id="undoT"></span><button id="undoB">Deshacer</button></div><div id="mn"><div class="mbox" id="mbox"></div></div>
 
 <script>
 const BASE=[
@@ -695,9 +733,10 @@ function renderLibro(){
   if(filt==="propias")items=st.own.slice();
   if(q)items=items.filter(r=>(r.n+" "+r.ing.join(" ")).toLowerCase().includes(q));
   const nb=st.saved.length+st.own.length;$("#count").textContent=nb?(nb>99?"99+":nb):"";
-  $("#list").innerHTML=items.length?items.map(r=>`
-    <button class="item" onclick="openR('${r.id}')"><span class="th">${art(r,true)}</span>
-    <span><b>${esc(r.n)}</b><small>${r.own?"Receta tuya · ":""}${TIPOS[r.tipo].label} · ${r.t} min</small></span></button>`).join("")
+  const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  $("#list").innerHTML=items.length?(st.tipSw?"":`<p class="lhint">Deslizá una receta a la izquierda para quitarla · mantenela apretada para más opciones</p>`)+items.map(r=>`
+    <div class="sw"><div class="del">${r.own?"Borrar":"Quitar"}${TRASH}</div><button class="item" data-id="${r.id}"><span class="th">${art(r,true)}</span>
+    <span><b>${esc(r.n)}</b><small>${r.own?"Receta tuya · ":""}${TIPOS[r.tipo].label} · ${r.t} min</small></span></button></div>`).join("")
     :`<div class="empty">${q||filt!=="todas"?"No hay recetas que coincidan.":"Tu libro está vacío.<br>Guardá recetas desde <b>Hoy</b> o agregá las tuyas."}</div>`;
 }
 function renderAll(){renderHoy();renderLibro()}
@@ -710,6 +749,7 @@ function openR(id){
   <div class="pk">${TIPOS[r.tipo].label}${r.dif?" · "+r.dif:""}</div>
   <h2>${esc(r.n)}</h2>
   ${r.d?`<p class="desc">${esc(r.d)}</p>`:""}
+  ${r.src?`<a class="src" href="${esc(r.src)}" target="_blank" rel="noopener">📎 Ver el reel original ↗</a>`:""}
   <div class="polaroid">${art(r)}</div>
   <p class="pmeta">${tiempo}<br>Rinde ${r.p} porcion${r.p>1?"es":""}</p>
   <h3>Ingredientes</h3>
@@ -758,12 +798,62 @@ function delOwn(id){
   st.own=st.own.filter(r=>r.id!==id);save();closeOv();renderAll();toast("Receta borrada");
 }
 
+// --- Importar desde la descripción de un reel (es / en / pt / it), sin IA
+const RX_ING=/^(ingredientes|ingredients?|ingredienti|ingrédients|lo que necesit[aá]s|necesit[aá]s|what you need|you'?ll need|voc[eê] vai precisar|occorrente)\b/i;
+const RX_PAS=/^(preparaci[oó]n|preparo|preparazione|preparation|pasos?|paso a paso|procedimientos?|procedimento|elaboraci[oó]n|instrucciones|instru[cç][oõ]es|istruzioni|modo de (hacer|preparo|preparaci[oó]n|fazer)|c[oó]mo (se )?hac(er|erlo|erla)|receta|recipe|directions|method|steps|instructions|how to( make)?|como fazer|passo a passo|procedura)\b/i;
+const RX_TIP=/^(tips?|consejos?|notas?|nota|dicas?|consigli|notes?|truco|trucos|secreto|importante)\b/i;
+const RX_QTY=/^(\d|[½¼¾⅓⅔]|una?\s|dos\s|tres\s|medi[oa]\s|un[ae]?\s+(pizca|taza|cda|cdta|chorrito)|pizca|chorrito|c\/n|sal\b|pimienta\b|aceite\b|a gusto|q\.?b\.?|to taste|a pinch|half\s)/i;
+function cleanLine(l){return l.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2B50}\u{2B06}\u{2194}-\u{21FF}]/gu,"").replace(/^\s*([-–—•·*▪︎▫️◦►▶✔✅☑︎→>]+|\(?\d{1,2}[.)º°-]\s|\d{1,2}\s*-\s|paso\s*\d+\s*[:.-]?|step\s*\d+\s*[:.-]?|passo\s*\d+\s*[:.-]?)\s*/i,"").replace(/\s+/g," ").trim()}
+function stripTags(l){return l.replace(/(^|\s)#[\p{L}\d_]+/gu,"").trim()}
+function hdr(l){const ci=l.search(/[:：]/),head=(ci>=0?l.slice(0,ci):l).replace(/[.\s]+$/,"").trim(),rest=ci>=0?l.slice(ci+1).trim():"";
+  for(const[k,rx]of[["ing",RX_ING],["pas",RX_PAS],["tip",RX_TIP]]){const m=head.match(rx);if(!m)continue;const after=head.slice(m[0].length).trim();
+    if(/^(receta|recipe)$/i.test(m[0])&&after)continue;
+    if(after.length<=26&&(ci>=0||!rest))return{k,rest}}return null}
+function minutesIn(s){let t=0;s.replace(/(\d+(?:[.,]\d+)?)\s*(?:a\s*\d+\s*)?(h|hs|horas?|hours?|hrs?|ore|ora|min|mins|minutos?|minutes?|minuti)\b/gi,(_,n,u)=>{n=parseFloat(n.replace(",","."));t+=/^(h|hs|hora|horas|hour|hours|hr|hrs|ora|ore)$/i.test(u)?n*60:n});return t}
+function guessTipo(s){s=s.toLowerCase();
+  if(/\b(desayuno|breakfast|caf[eé] da manh[aã]|colazione|avena|overnight|tostadas?|panqueques?|pancakes?|huevos revueltos|granola|smoothie)\b/.test(s))return"desayuno";
+  if(/\b(merienda|torta|bizcochuelo|bud[ií]n|muffins?|magdalenas|galletitas?|cookies?|scones?|alfajor(es)?|brownies?|cake|bolo|banana bread|loaf|biscotti|crumble|medialunas?)\b/.test(s))return"merienda";
+  return null}
+function parseCaption(txt){
+  const raw=txt.replace(/\r/g,"").split("\n");const out={n:"",d:"",ing:[],pasos:[],tips:[],t:0,p:0,tipo:null};
+  let sec="intro",intro=[],loose=[];
+  for(let l of raw){l=stripTags(cleanLine(l));if(!l||/^[@.\s]+$/.test(l))continue;
+    const h=hdr(l);if(h){sec=h.k;if(!h.rest)continue;if(sec==="ing"&&h.rest.includes(",")){h.rest.split(/,\s*/).forEach(x=>x&&out.ing.push(x.charAt(0).toUpperCase()+x.slice(1)));continue}l=h.rest}
+    if(/^(rinde|porciones|serves|servings|yield|makes|rende|porzioni|dosi per)\b[^.]{0,30}$/i.test(l)){const n=l.match(/\d{1,2}/);if(n)out.p=+n[0];continue}
+    if(sec==="intro"){intro.push(l);continue}
+    if(sec==="ing"){if(/[:：]$/.test(l)&&l.length<45&&!RX_QTY.test(l)){out.ing.push("# "+l.replace(/[:：]$/,""));continue}
+      // varios ingredientes en una línea separados por comas cortas → uno por línea
+      out.ing.push(l.charAt(0).toUpperCase()+l.slice(1));continue}
+    if(sec==="pas"){out.pasos.push(l);continue}
+    if(sec==="tip"){out.tips.push(l)}}
+  // sin títulos: separar por forma (cantidades → ingredientes, el resto → pasos)
+  if(!out.ing.length&&!out.pasos.length&&intro.length>1){const keep=[];
+    intro.forEach((l,i)=>{if(i===0){keep.push(l);return}if(RX_QTY.test(l)&&l.length<70)out.ing.push(l);else if(out.ing.length)out.pasos.push(l);else keep.push(l)});intro=keep}
+  // nombre y descripción desde la intro
+  intro=intro.filter(l=>!/^(seguime|follow|guard[aá]|save|compart|share|link en|link in|sigueme|segue|dale like)/i.test(l));
+  if(intro.length){const a=intro[0];if(a.length<=48&&!/[!¡?¿]/.test(a)){out.n=a.replace(/[.:]$/,"");out.d=intro[1]&&intro[1].length<140?intro[1]:""}else out.d=a.length<160?a:a.slice(0,157)+"…"}
+  const all=txt.toLowerCase();
+  const pm=all.match(/(?:rinde|para|porciones|serves|yield|makes|rende|porzioni|per)\s*:?\s*(\d{1,2})\s*(porciones|personas|unidades|u\b|servings|people|porções|pessoas|porzioni|persone)?/i)||all.match(/(\d{1,2})\s*(porciones|personas|servings|porções|porzioni)/i);
+  if(pm&&!out.p)out.p=+pm[1];
+  const mins=minutesIn(out.pasos.join(" "));out.t=mins?Math.round((mins+15)/5)*5:0;
+  out.tipo=guessTipo(out.n+" "+out.d+" "+out.ing.join(" "));
+  return out}
+// Algunos celulares pegan el texto copiado de una foto "codificado" (%20, %C3%A1…): lo devolvemos a texto normal
+function fixPaste(t){if(!t||!/%[0-9a-f]{2}/i.test(t))return t;const n=(t.match(/%[0-9a-f]{2}/gi)||[]).length;if(n<3)return t;
+  const dec=x=>{try{return decodeURIComponent(x)}catch(e){return x.replace(/(%[0-9a-f]{2})+/gi,m=>{try{return decodeURIComponent(m)}catch(_){return m}})}};
+  let o=dec(t);if(/%[0-9a-f]{2}/i.test(o)&&(o.match(/%[0-9a-f]{2}/gi)||[]).length>=3)o=dec(o);return o.replace(/\r\n?/g,"\n")}
+function normUrl(u){u=(u||"").trim();if(!u)return null;if(!/^https?:\/\//i.test(u))u="https://"+u;
+  try{const x=new URL(u);const m=x.hostname.endsWith("instagram.com")&&x.pathname.match(/\/(reels?|p|tv)\/([\w-]+)/);return m?`https://www.instagram.com/${m[1]==="p"?"p":"reel"}/${m[2]}/`:(/^https?:$/.test(x.protocol)?x.href:null)}catch(e){return null}}
 function openForm(id){
   const r=id?byId(id):{n:"",tipo:ORDER[curIdx()]||"almuerzo",e:"🍽",t:30,p:2,ing:[],pasos:[]};
   $("#sheet").classList.remove("paper");
   $("#sheet").innerHTML=`<button class="x" onclick="closeOv()">✕</button>
   <h2>${id?"Editar receta":"Nueva receta"}</h2>
   <form id="fm">
+    ${id?"":`<details class="imp" id="imp"><summary><span class="ig"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><span>Importar desde Instagram<small>Pegá el link y la descripción del reel</small></span></summary>
+      <div class="in"><label>Link del reel <span class="hint">(opcional)</span></label><input id="impUrl" type="url" inputmode="url" placeholder="https://www.instagram.com/reel/…">
+      <label>Descripción del reel</label><textarea id="impTxt" placeholder="En Instagram: tocá “más” en la descripción, copiala y pegala acá"></textarea>
+      <button type="button" class="btn pri" id="impGo" style="width:100%;margin-top:10px">Completar la receta</button><div class="res" id="impRes"></div></div></details>`}
     <label>Nombre</label><input name="n" required value="${esc(r.n)}" placeholder="Ej: Fideos de la abuela">
     <div class="two">
       <div><label>Comida</label><select name="tipo">${ORDER.map(t=>`<option value="${t}" ${r.tipo===t?"selected":""}>${TIPOS[t].label}</option>`).join("")}</select></div>
@@ -774,20 +864,32 @@ function openForm(id){
     <label>Foto <span class="hint">(opcional — sacala o elegila de tu galería)</span></label>
     <div class="ph" id="ph"></div><input type="file" id="phf" accept="image/*" hidden>
     <button type="button" class="btn" id="phx" style="margin-top:6px;display:none">Quitar foto</button>
-    <label>Ingredientes <span class="hint">— uno por línea</span></label><textarea name="ing" required placeholder="2 huevos&#10;1 cebolla">${esc(r.ing.join("\n"))}</textarea>
+    <label>Ingredientes <span class="hint">— uno por línea · empezá con # para un subtítulo</span></label><textarea name="ing" required placeholder="2 huevos&#10;1 cebolla">${esc(r.ing.join("\n"))}</textarea>
     <label>Pasos <span class="hint">— uno por línea</span></label><textarea name="pasos" required placeholder="Picar la cebolla&#10;Batir los huevos">${esc(r.pasos.join("\n"))}</textarea>
     <label>Consejos <span class="hint">(opcional — uno por línea)</span></label><textarea name="tips" placeholder="Queda mejor al día siguiente">${esc((r.tips||[]).join("\n"))}</textarea>
     <button class="btn pri" style="width:100%;margin-top:16px" type="submit">${id?"Guardar cambios":"Agregar a mi libro"}</button>
   </form>`;
   $("#sheet").scrollTop=0;openSheet("full");
-  let fImg=r.img||null;
+  let fImg=r.img||null,fSrc=r.src||null;
+  if(!id){const go=()=>{const ta=$("#impTxt"),fx=fixPaste(ta.value);if(fx!==ta.value)ta.value=fx;const txt=ta.value.trim();if(!txt){toast("Pegá primero la descripción");$("#impTxt").focus();return}
+      const x=parseCaption(txt),fm=$("#fm"),set=(k,v)=>{const el=fm.elements[k];el.value=v;el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")};
+      if(x.n)set("n",x.n);if(x.d)set("d",x.d);if(x.tipo)set("tipo",x.tipo);if(x.t)set("t",x.t);if(x.p)set("p",x.p);
+      set("ing",x.ing.join("\n"));set("pasos",x.pasos.join("\n"));if(x.tips.length)set("tips",x.tips.join("\n"));
+      fSrc=normUrl(fixPaste($("#impUrl").value));
+      const nIng=x.ing.filter(i=>!i.startsWith("# ")).length;
+      $("#impRes").innerHTML=nIng||x.pasos.length?`<b>✓ Listo:</b> ${nIng} ingredientes y ${x.pasos.length} pasos${x.t?`, unos ${x.t} min`:""}. Revisá los campos de abajo${x.n?"":" y ponele un <b>nombre</b>"} antes de guardar.`
+        :"No encontré ingredientes ni pasos claros. Igual pegué el texto en los pasos para que lo acomodes.";
+      if(!nIng&&!x.pasos.length)set("pasos",txt);
+      setTimeout(()=>{const t=x.n?fm.elements.ing:fm.elements.n;t.scrollIntoView({behavior:"smooth",block:"center"});if(!x.n)t.focus({preventScroll:true})},120)};
+    $("#impGo").onclick=go;
+    $("#impTxt").addEventListener("paste",()=>setTimeout(()=>{if($("#impTxt").value.trim().length>40)go()},30));}
   const showPh=()=>{$("#ph").innerHTML=fImg?`<img src="${fImg}" alt="">`:"<span>📷 Tocá para agregar una foto</span>";$("#phx").style.display=fImg?"inline-block":"none"};showPh();
   $("#ph").onclick=()=>$("#phf").click();
   $("#phx").onclick=()=>{fImg=null;showPh()};
   $("#phf").onchange=async e=>{const file=e.target.files[0];if(!file)return;$("#ph").innerHTML="<span>Procesando…</span>";
     try{fImg=await readImg(file)}catch(err){toast("No se pudo leer esa imagen")}showPh()};
   $("#fm").onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target),L=k=>f.get(k).split("\n").map(s=>s.trim()).filter(Boolean);
-    const nr={id:id||"u"+Date.now(),own:true,n:f.get("n").trim(),tipo:f.get("tipo"),e:r.e||"🍽",img:fImg,t:+f.get("t")||30,p:+f.get("p")||2,ing:L("ing"),pasos:L("pasos"),d:f.get("d").trim(),tips:L("tips")};
+    const nr={id:id||"u"+Date.now(),own:true,n:f.get("n").trim(),tipo:f.get("tipo"),e:r.e||"🍽",img:fImg,t:+f.get("t")||30,p:+f.get("p")||2,ing:L("ing"),pasos:L("pasos"),d:f.get("d").trim(),tips:L("tips"),src:fSrc};if(!nr.src)delete nr.src;
     if(id)st.own=st.own.map(x=>x.id===id?nr:x);else st.own.push(nr);
     let msg=id?"Cambios guardados":"Receta agregada 📖";
     if(!save()&&nr.img){nr.img=null;save();msg="Receta guardada, pero la foto no entró (sin espacio)"}
@@ -802,7 +904,50 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   const lib=b.dataset.v==="libro";$("#addBtn").classList.toggle("off",lib);$("#title").textContent=lib?"Mi libro de recetas":greet;$("#sub").textContent=lib?"Lo que guardaste y tus propias recetas":"¿Qué cocinamos hoy?";
 });
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800)}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOv()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#mn").classList.contains("on"))closeMenu();else closeOv()}});
+// --- Libro: deslizar para quitar, mantener apretado para opciones
+const listEl=$("#list");let sw=null,suppress=false,undoT;
+function tipDone(){if(!st.tipSw){st.tipSw=1;save();const h=listEl.querySelector(".lhint");if(h)h.remove()}}
+function showUndo(msg,fn){$("#undoT").textContent=msg;const u=$("#undo");u.classList.add("on");clearTimeout(undoT);
+  $("#undoB").onclick=()=>{clearTimeout(undoT);u.classList.remove("on");fn()};undoT=setTimeout(()=>u.classList.remove("on"),4500)}
+function removeFromBook(id){const oi=st.own.findIndex(r=>r.id===id),r=byId(id);if(!r)return;let back;
+  if(oi>=0){st.own.splice(oi,1);back=()=>st.own.splice(Math.min(oi,st.own.length),0,r)}
+  else{const i=st.saved.indexOf(id);if(i<0)return;st.saved.splice(i,1);back=()=>st.saved.splice(Math.min(i,st.saved.length),0,id)}
+  save();renderAll();tipDone();
+  showUndo(`${oi>=0?"Receta borrada":"Quitada del libro"}: ${r.n}`,()=>{back();save();renderAll();toast("Listo, volvió a tu libro")})}
+function animRemove(id){const it=listEl.querySelector(`.item[data-id="${id}"]`);if(!it||calm.matches){removeFromBook(id);return}
+  const w=it.parentNode;it.style.transform="translateX(-110%)";w.querySelector(".del").classList.add("go");
+  setTimeout(()=>{w.style.height=w.offsetHeight+"px";w.offsetHeight;w.classList.add("gone");setTimeout(()=>removeFromBook(id),260)},220)}
+function snapBack(it){it.classList.remove("drag","press");it.style.transform="";const d=it.parentNode.querySelector(".del");d&&d.classList.remove("go")}
+listEl.addEventListener("pointerdown",e=>{const it=e.target.closest(".item");if(!it||e.button>0)return;suppress=false;if(sw)snapBack(sw.it);
+  sw={it,id:it.dataset.id,x0:e.clientX,y0:e.clientY,dx:0,mode:null,pid:e.pointerId};it.classList.add("press");
+  sw.lp=setTimeout(()=>{if(sw&&!sw.mode){const id=sw.id;snapBack(sw.it);sw=null;suppress=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}openMenu(id)}},480)});
+addEventListener("pointermove",e=>{if(!sw||e.pointerId!==sw.pid)return;const dx=e.clientX-sw.x0,dy=e.clientY-sw.y0;
+  if(!sw.mode){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){sw.mode="sw";clearTimeout(sw.lp);sw.it.classList.remove("press");sw.it.classList.add("drag");try{sw.it.setPointerCapture(sw.pid)}catch(_){}}
+    else if(Math.abs(dy)>10){clearTimeout(sw.lp);snapBack(sw.it);sw=null;return}else return}
+  sw.dx=dx<0?dx:dx*.15;sw.it.style.transform=`translateX(${sw.dx}px)`;
+  sw.it.parentNode.querySelector(".del").classList.toggle("go",-sw.dx>sw.it.offsetWidth*.35)});
+function swEnd(cancel){if(!sw)return;const s=sw;sw=null;clearTimeout(s.lp);
+  if(s.mode==="sw"){suppress=true;if(!cancel&&-s.dx>s.it.offsetWidth*.35){s.it.classList.remove("drag");animRemove(s.id)}else snapBack(s.it)}
+  else s.it.classList.remove("press")}
+addEventListener("pointerup",()=>swEnd(false));addEventListener("pointercancel",()=>swEnd(true));
+listEl.addEventListener("click",e=>{const it=e.target.closest(".item");if(!it)return;if(suppress){suppress=false;return}openR(it.dataset.id)});
+listEl.addEventListener("contextmenu",e=>{const it=e.target.closest(".item");if(!it)return;e.preventDefault();if(sw){clearTimeout(sw.lp);snapBack(sw.it);sw=null}suppress=true;if(!$("#mn").classList.contains("on"))openMenu(it.dataset.id)});
+function recipeText(r){return `${r.n}\n\nIngredientes:\n${r.ing.map(i=>i.startsWith("# ")?"\n"+i.slice(2)+":":"• "+i).join("\n")}\n\nPreparación:\n${r.pasos.map((p,i)=>`${i+1}. ${p}`).join("\n")}${r.src?"\n\nReel original: "+r.src:""}\n\n— desde ChefCity`}
+async function shareR(id){const r=byId(id);if(!r)return;const text=recipeText(r);
+  try{if(navigator.share){await navigator.share({title:r.n,text});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text);toast("Receta copiada para compartir")}catch(e){toast("No se pudo compartir")}}
+function openMenu(id){const r=byId(id);if(!r)return;tipDone();
+  const opts=[["📖","Ver receta",()=>openR(id)]];
+  if(r.own)opts.push(["✎","Editar receta",()=>openForm(id)]);
+  opts.push(["↗","Compartir",()=>shareR(id)]);
+  opts.push(["🗑",r.own?"Borrar receta":"Quitar del libro",()=>animRemove(id),"red"]);
+  $("#mbox").innerHTML=`<div class="mhead"><span class="th">${art(r,true)}</span><span><b>${esc(r.n)}</b><small>${r.own?"Receta tuya · ":""}${TIPOS[r.tipo].label} · ${r.t} min</small></span></div>`+
+    opts.map((o,i)=>`<button class="mopt ${o[3]||""}" data-i="${i}"><i>${o[0]}</i>${o[1]}</button>`).join("")+`<button class="mopt cancel" data-i="x">Cancelar</button>`;
+  $("#mbox").onclick=e=>{const b=e.target.closest(".mopt");if(!b)return;closeMenu();if(b.dataset.i!=="x")setTimeout(opts[+b.dataset.i][2],180)};
+  $("#mn").classList.add("on")}
+function closeMenu(){$("#mn").classList.remove("on")}
+$("#mn").addEventListener("click",e=>{if(e.target.id==="mn")closeMenu()});
 renderAll();
 // Por la tarde-noche abre directamente en Cena
 requestAnimationFrame(()=>{const i=h<5?3:h<11?0:h<15?1:h<19?2:3;pager.scrollLeft=i*pager.clientWidth;syncSeg();});
