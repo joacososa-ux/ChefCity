@@ -120,6 +120,9 @@ main{padding:8px 16px;flex:1}
 body.noscroll{overflow:hidden}
 #auth{position:fixed;inset:0;z-index:90;background:var(--bg) radial-gradient(circle at 50% 18%,rgba(255,250,241,.95),transparent 55%);overflow-y:auto;transition:opacity .35s,transform .35s}
 #auth.out{opacity:0;transform:translateY(-12px)}
+@media (prefers-color-scheme:dark){#auth{background:var(--bg) radial-gradient(circle at 50% 16%,rgba(255,200,150,.10),transparent 55%)}
+  .aword{color:#fbefe1;text-shadow:0 2px 12px rgba(0,0,0,.35)}.aword span,.sp-word span{color:#ff7a52}.atag{color:#f0a07e}
+  #auth .gingham{opacity:.55}.alogo{filter:drop-shadow(0 6px 16px rgba(0,0,0,.4))}}
 .ain{max-width:420px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-direction:column;align-items:center}
 .alogo{width:96px;height:96px;animation:spUp .5s both}
 .aword{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:34px;color:var(--ink);margin-top:2px}.aword span{color:#e0583a}
