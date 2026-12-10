@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChefCity</title>
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4e8d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ChefCity">
+<meta name="description" content="ChefCity: recetas de todos los días con ingredientes cotidianos. Desayuno, almuerzo, merienda y cena, y tu propio libro de recetas.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=Caveat:wght@600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4e8d6;--card:#fffaf1;--ink:#3b2a1f;--muted:#8a7362;--line:#e8d6bf;--acc:#c0583a;--acc2:#6b7d3e;--soft:#f6e0cc;--dot:rgba(130,85,40,.07);--sh:0 1px 0 rgba(120,80,40,.05),0 10px 24px -12px rgba(110,60,25,.35)}
+@media (prefers-color-scheme:dark){:root{--bg:#241b15;--card:#30251d;--ink:#f3e6d6;--muted:#b59d87;--line:#463529;--acc:#e07a55;--acc2:#a9b86c;--soft:#3e2b20;--dot:rgba(255,220,180,.04);--sh:0 10px 24px -12px rgba(0,0,0,.6)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1.4px) 0 0/14px 14px;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.2}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg) radial-gradient(circle at 50% 42%,rgba(255,250,241,.9),transparent 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:opacity .4s ease,transform .4s ease}
+@media (prefers-color-scheme:dark){#splash{background:var(--bg) radial-gradient(circle at 50% 42%,rgba(255,220,180,.08),transparent 60%)}}
+#splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.sp-logo{width:150px;height:167px;overflow:visible}
+.sp-logo *{transform-box:fill-box}
+.sp-book{animation:spUp .4s .05s both cubic-bezier(.2,.9,.3,1.2)}
+.sp-mark{transform-origin:50% 0;animation:spDrop .35s .35s both cubic-bezier(.3,1.5,.5,1)}
+.sp-body{transform-origin:50% 100%;animation:spGrow .35s .25s both ease-out}
+.sp-pl{transform-origin:50% 50%;animation:spPop .45s .45s both cubic-bezier(.3,1.7,.5,1)}
+.sp-pr{transform-origin:50% 50%;animation:spPop .45s .57s both cubic-bezier(.3,1.7,.5,1)}
+.sp-pc{transform-origin:50% 60%;animation:spPop .5s .69s both cubic-bezier(.3,1.7,.5,1)}
+.sp-det{animation:spFade .25s 1s both}
+.sp-spoon{transform-origin:100% 50%;animation:spStir .55s .9s both cubic-bezier(.3,1.4,.5,1)}
+.sp-steam path{stroke-dasharray:70;stroke-dashoffset:70;animation:spDraw .5s 1.05s forwards ease-out,spFloat 1.4s 1.55s ease-in-out infinite}
+.sp-steam path+path{animation-delay:1.15s,1.65s}
+.sp-word{font:800 34px/1 Fraunces,Georgia,serif;letter-spacing:-.01em;color:var(--ink);animation:spWord .45s 1.05s both ease-out}
+.sp-word span{color:#e0583a}
+.sp-tag{font:700 21px/1 Caveat,cursive;color:var(--muted);animation:spWord .45s 1.2s both ease-out}
+@keyframes spUp{from{transform:translateY(24px);opacity:0}}
+@keyframes spDrop{from{transform:scaleY(0)}}
+@keyframes spGrow{from{transform:scaleY(0)}}
+@keyframes spPop{0%{transform:scale(0)}}
+@keyframes spFade{from{opacity:0}}
+@keyframes spStir{0%{transform:translateX(-18px) rotate(-30deg);opacity:0}60%{transform:translateX(3px) rotate(8deg);opacity:1}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spFloat{50%{transform:translateY(-4px);opacity:.55}}
+@keyframes spWord{from{transform:translateY(10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sp-steam path{stroke-dashoffset:0}}
+</style>
+<div id="splash" aria-hidden="true">
+  <svg class="sp-logo" viewBox="0 0 180 200">
+    <g fill="none" stroke="#cf4f30" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <g class="sp-book">
+        <path d="M54 150H143V174H54a12 12 0 0 1 0-24z" fill="#f6ece0" stroke="none"/>
+        <path d="M60 158H139M96 165H139" stroke="#dccbb6" stroke-width="3"/>
+        <path d="M37 140V161a16 16 0 0 0 16 16H145"/>
+        <path d="M145 146H54a14 14 0 0 0-14 14"/>
+      </g>
+      <path class="sp-mark" d="M58 162H76V191L67 184L58 191Z" fill="#f05a35" stroke="none"/>
+      <g class="sp-body"><path d="M40 92V146M139 92V146"/></g>
+      <circle class="sp-pl" cx="44" cy="66" r="33"/>
+      <circle class="sp-pr" cx="135" cy="66" r="33"/>
+      <circle class="sp-pc" cx="89.5" cy="49" r="39"/>
+    </g>
+    <g fill="#fcf2e8">
+      <circle class="sp-pl" cx="44" cy="66" r="33"/>
+      <circle class="sp-pr" cx="135" cy="66" r="33"/>
+      <circle class="sp-pc" cx="89.5" cy="49" r="39"/>
+      <rect class="sp-body" x="40" y="82" width="99" height="64"/>
+    </g>
+    <g class="sp-det" fill="none" stroke-linecap="round">
+      <path d="M22 78q10 18 36 12M157 78q-10 18 -36 12" stroke="#e6d6c2" stroke-width="5"/>
+      <path d="M56 36q-4 9 0 16M123 36q4 9 0 16M46 99q10 0 15-8M133 99q-10 0-15-8" stroke="#cf4f30" stroke-width="4.5"/>
+      <path d="M70 36q6-14 22-17" stroke="#fff" stroke-width="3.5"/>
+    </g>
+    <g class="sp-steam" fill="none" stroke="#d8c6b0" stroke-width="5" stroke-linecap="round">
+      <path d="M84 110c-9-8-9-15-2-23c6-7 5-13 0-19"/>
+      <path d="M98 105c-9-10-9-18-1-27c6-7 5-14-1-22"/>
+    </g>
+    <g class="sp-spoon" fill="#cf4f30"><path d="M57 122L93 120" stroke="#cf4f30" stroke-width="7" stroke-linecap="round"/><ellipse cx="106" cy="121" rx="13" ry="8.5"/></g>
+  </svg>
+  <div class="sp-word">Chef<span>City</span></div>
+  <div class="sp-tag">recetas de todos los días</div>
+</div>
+<style>
+.app{max-width:440px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:84px}
+.gingham{height:16px;background:linear-gradient(90deg,rgba(192,88,58,.5) 50%,transparent 0) 0 0/18px 18px,linear-gradient(rgba(192,88,58,.5) 50%,transparent 0) 0 0/18px 18px,#fbf1e6;
+  -webkit-mask:radial-gradient(circle 6px at 9px 16px,transparent 98%,#000) 0 0/18px 16px;mask:radial-gradient(circle 6px at 9px 16px,transparent 98%,#000) 0 0/18px 16px}
+header{padding:14px 22px 4px}
+.brand{display:flex;align-items:center;gap:8px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:25px;letter-spacing:-.01em;color:var(--ink);margin-bottom:10px}
+.brand b{font-weight:800}.brand span{color:#e0583a}
+.brand img{width:42px;height:42px;flex:0 0 42px}
+.date{color:var(--muted);font-size:13px;text-transform:capitalize}
+header h1{font-family:Caveat,cursive;font-weight:700;font-size:40px;line-height:1.05;color:var(--acc);margin-top:2px}
+header .sub{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:18px;margin:0;color:var(--ink)}
+main{padding:8px 16px;flex:1}
+.view{display:none}.view.on{display:block}
+.meal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.mtag{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.mtag.cena{color:var(--acc2)}
+.emoji{font-size:44px;line-height:1;margin:10px 0 6px}
+.meal h2{font-size:22px}
+.meta{color:var(--muted);font-size:13px;margin:4px 0 10px;display:flex;gap:12px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font-size:12px;background:var(--bg);border:1px solid var(--line);padding:3px 9px;border-radius:99px}
+.row{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:14px;font-weight:500;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.saved{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.btn.grow{flex:1}
+.tip{color:var(--muted);font-size:13px;text-align:center;margin:6px 0 18px}
+</style>
+<div class="app">
+<div class="gingham"></div>
+<header>
+  <div class="brand"><img src="logo.png" alt=""><b>Chef<span>City</span></b></div>
+  <div class="date" id="today"></div>
+  <h1 id="title">¡Hola!</h1>
+  <p class="sub" id="sub">¿Qué cocinamos hoy?</p>
+</header>
+<main>
+<style>
+.seg{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;margin:0 0 4px}
+.segin{position:relative;display:flex;background:var(--soft);border-radius:22px;padding:5px;box-shadow:inset 0 1px 3px rgba(110,60,25,.12)}
+.segin button{position:relative;z-index:1;flex:1;min-width:0;border:0;background:none;color:var(--muted);padding:3px 0 2px;font-family:Caveat,cursive;font-weight:700;font-size:20px;line-height:1.05;transition:color .2s}
+.segin button i{display:block;font-style:normal;font-size:17px;line-height:1.3}
+.segin button.on{color:#fff}
+.ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc(25% - 2.5px);border-radius:18px;background:var(--acc);box-shadow:0 3px 8px -2px rgba(110,50,20,.4);transition:background .25s}
+.pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;scrollbar-width:none;align-items:flex-start}
+.pager::-webkit-scrollbar{display:none}
+.panel{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:4px 16px 8px}
+.sec{font-family:Caveat,cursive;font-weight:700;font-size:27px;color:var(--ink);margin:22px 4px 8px}
+.rc{background:var(--card);border-radius:22px;margin-bottom:18px;cursor:pointer;box-shadow:var(--sh);padding:10px;position:relative}
+.rc .hero{height:150px;overflow:hidden;border-radius:15px}
+.rc.feat .hero{height:210px}
+.hero svg,.hero img,.th svg,.th img{display:block;width:100%;height:100%;object-fit:cover}
+.th{width:62px;height:62px;flex:0 0 62px;border-radius:14px;overflow:hidden}
+.ph{border:2px dashed var(--line);border-radius:14px;height:150px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;overflow:hidden;background:var(--bg)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.rc .body{padding:12px 8px 6px}
+.today{font-family:Caveat,cursive;font-weight:700;font-size:22px;color:var(--acc);line-height:1;margin-bottom:2px}
+.rc.cena .today{color:var(--acc2)}
+.rc h2{font-size:21px;font-weight:600}
+.rc.feat h2{font-size:25px}
+.rc .when{color:var(--muted);font-size:14px;margin-top:4px}
+.fav{position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,250,241,.93);color:var(--acc);font-size:19px;line-height:40px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.fav.on{background:var(--acc);color:#fff}
+</style>
+<section class="view on" id="v-hoy">
+  <div class="seg"><div class="segin" id="segin">
+    <div class="ind" id="ind"></div>
+    <button class="on" data-i="0"><i>☕</i>Desayuno</button>
+    <button data-i="1"><i>🌞</i>Almuerzo</button>
+    <button data-i="2"><i>🧉</i>Merienda</button>
+    <button data-i="3"><i>🌙</i>Cena</button>
+  </div></div>
+  <div class="pager" id="pager">
+    <div class="panel" id="p-desayuno"></div>
+    <div class="panel" id="p-almuerzo"></div>
+    <div class="panel" id="p-merienda"></div>
+    <div class="panel" id="p-cena"></div>
+  </div>
+</section>
+
+<style>
+.search{width:100%;padding:12px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:10px}
+.filters{display:flex;gap:6px;margin:0 -16px 12px;padding:0 16px;overflow-x:auto;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.f{flex:0 0 auto}
+.f{border:0;background:var(--soft);color:var(--ink);padding:6px 14px;border-radius:99px;font-size:13px}
+.f.on{background:var(--acc);color:#fff}
+.item{display:flex;gap:14px;align-items:center;background:var(--card);border:0;box-shadow:var(--sh);border-radius:18px;padding:10px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;color:var(--ink)}
+.item .e{font-size:30px}
+.item b{display:block;font-family:Fraunces,serif;font-size:17px;font-weight:600}
+.item small{color:var(--muted)}
+.own{font-size:10px;background:var(--soft);color:var(--acc);padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:middle;font-family:Inter}
+.empty{text-align:center;color:var(--muted);padding:40px 20px}
+.add{width:100%;margin-bottom:14px}
+</style>
+<section class="view" id="v-libro">
+  <input class="search" id="q" placeholder="Buscar en mi libro…">
+  <div class="filters" id="filters">
+    <button class="f on" data-f="todas">Todas</button>
+    <button class="f" data-f="desayuno">Desayuno</button>
+    <button class="f" data-f="almuerzo">Almuerzo</button>
+    <button class="f" data-f="merienda">Merienda</button>
+    <button class="f" data-f="cena">Cena</button>
+    <button class="f" data-f="propias">Mías</button>
+  </div>
+  <div id="list"></div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;z-index:6}
+nav .in{max-width:440px;width:100%;display:flex;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -6px 20px -10px rgba(110,60,25,.35)}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 0 14px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:21px}
+nav button.on{color:var(--acc);font-weight:600}
+nav{transition:none}nav.lift{z-index:40}
+.bk{position:relative;display:inline-block}
+.cnt{position:absolute;top:-4px;left:15px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font:700 11px/18px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card)}
+.cnt:empty{display:none}
+.plane{position:fixed;left:0;top:0;width:140px;height:140px;z-index:60;pointer-events:none;will-change:transform,opacity;transform-origin:70px 70px}
+.plane svg{display:block;overflow:visible;filter:drop-shadow(0 6px 8px rgba(80,40,10,.28))}
+</style>
+<style>
+.fab{position:fixed;z-index:7;bottom:96px;right:max(18px,calc(50% - 202px));width:62px;height:62px;border-radius:50%;border:0;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#dd7a5b,var(--acc) 60%);box-shadow:0 10px 22px -6px rgba(150,60,25,.6),0 0 0 5px rgba(255,250,241,.9);
+  display:flex;align-items:center;justify-content:center;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s;animation:fabIn .5s .3s both cubic-bezier(.3,1.6,.5,1)}
+.fab svg{width:28px;height:28px}
+.fab:active{transform:scale(.9)}
+.fab::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--acc);opacity:0;animation:ring 3.2s 1.2s ease-out infinite}
+.fab.off{transform:scale(0);opacity:0;pointer-events:none}
+@keyframes fabIn{from{transform:scale(0)}}
+@keyframes ring{0%{transform:scale(1);opacity:.55}45%,100%{transform:scale(1.45);opacity:0}}
+</style>
+<button class="fab" id="addBtn" aria-label="Agregar receta propia" title="Agregar receta propia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav><div class="in">
+  <button class="on" data-v="hoy"><span>☀️</span>Hoy</button>
+  <button data-v="libro"><span class="bk" id="bk">📖<b class="cnt" id="count"></b></span>Mi libro</button>
+</div></nav>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(40,25,15,0);display:none;z-index:10}
+.ov.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:440px;height:94vh;height:94dvh;overflow:hidden;overscroll-behavior:contain;
+  background:var(--card);border-radius:24px 24px 0 0;padding:20px;box-shadow:0 -10px 30px rgba(40,20,5,.25);transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.85,.25,1)}
+.sheet.full{overflow-y:auto}
+.sheet.drag{transition:none}
+.grab{position:absolute;top:9px;left:50%;width:46px;height:5px;margin-left:-23px;border-radius:3px;background:rgba(60,40,20,.22)}
+.peekhint{position:absolute;left:0;right:0;top:calc(var(--peekh,400px) - 92px);height:92px;padding-top:44px;text-align:center;font-family:Caveat,cursive;font-size:22px;color:#c0583a;
+  background:linear-gradient(rgba(253,251,242,0),#fdfbf2 55%);transition:opacity .25s;pointer-events:none}
+.peekhint b{display:block;line-height:.6;font-size:26px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(-5px)}}
+.sheet.full .peekhint{opacity:0}
+.sheet h2{font-size:24px}
+.sheet h3{font-size:16px;margin:18px 0 8px}
+.sheet ul,.sheet ol{margin:0;padding-left:20px}.sheet li{margin-bottom:6px}
+.x{float:right;border:0;background:var(--bg);color:var(--ink);width:32px;height:32px;border-radius:99px;font-size:16px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+.sheet input,.sheet textarea,.sheet select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.sheet textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hint{color:var(--muted);font-size:12px;font-weight:400}
+.sheet.paper{--ln:30px;background-color:#fdfbf2;color:#1f3a8a;font-family:Kalam,cursive;font-size:17px;line-height:var(--ln);
+  background-image:linear-gradient(90deg,transparent 46px,#eea3a3 46px,#eea3a3 48px,transparent 48px),repeating-linear-gradient(180deg,transparent 0 calc(var(--ln) - 1px),#b8cfe6 calc(var(--ln) - 1px) var(--ln));
+  background-attachment:local;background-position:0 4px;padding:var(--ln) 18px var(--ln) 60px}
+.paper .x{background:#efe9da;color:#555}
+.paper .pk{font-family:Caveat,cursive;font-size:22px;color:#c8553d;line-height:var(--ln)}
+.paper h2{font-family:Caveat,cursive;font-weight:700;font-size:42px;line-height:calc(var(--ln)*2);color:#1a2f73;margin:0}
+.paper .desc{margin:0;font-weight:300}
+.paper h3{font-family:Caveat,cursive;font-weight:700;font-size:30px;line-height:var(--ln);margin:var(--ln) 0 0;color:#1a2f73}
+.paper p,.paper ul,.paper ol{margin:0}
+.paper ul,.paper ol{padding-left:22px}
+.paper li{margin:0}
+.paper .ing li{list-style:"–  ";cursor:pointer}
+.paper .ing li.done{text-decoration:line-through;text-decoration-thickness:2px;color:#7f8bb5}
+.paper .ing li.sub{list-style:none;margin-left:-22px;font-weight:700;text-decoration:underline}
+.paper .steps li::marker{font-weight:700;color:#c8553d}
+.paper .tips li{list-style:"✎  "}
+.paper .pmeta{font-weight:300;font-size:16px}
+.paper .mark{background:linear-gradient(transparent 50%,#fff27a 50%,#fff27a 90%,transparent 90%);padding:0 4px}
+.polaroid{height:calc(var(--ln)*6);margin:var(--ln) 6px var(--ln) 0;background:#fff;padding:8px;box-shadow:0 2px 8px rgba(0,0,0,.15);transform:rotate(-1.5deg);position:relative;box-sizing:border-box}
+.polaroid::before{content:"";position:absolute;top:-10px;left:50%;width:80px;height:22px;margin-left:-40px;background:rgba(255,236,170,.75);transform:rotate(3deg)}
+.polaroid svg,.polaroid img{display:block;width:100%;height:100%;object-fit:cover}
+.paper .acts{margin-top:var(--ln);font-family:Inter,sans-serif}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+</style>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE=[
+{id:"d1",tipo:"desayuno",e:"🍞",n:"Tostadas francesas",prep:5,coc:10,dif:"Fácil",p:2,
+d:"El pan del día anterior convertido en un desayuno dorado y tierno. Se hacen en 15 minutos.",
+ing:["4 rebanadas de pan (lactal o del día anterior)","2 huevos","1/2 taza de leche","1 cda de azúcar","1/2 cdta de canela","Unas gotas de esencia de vainilla (opcional)","1 cda de manteca","Azúcar, miel o mermelada para servir"],
+pasos:["En un plato hondo, batir los huevos con la leche, el azúcar, la canela y la vainilla.","Pasar cada rebanada de pan por la mezcla unos segundos de cada lado, para que se empape sin romperse.","Calentar la manteca en una sartén a fuego medio.","Cocinar las rebanadas de 2 a 3 minutos por lado, hasta que estén doradas.","Servir enseguida con azúcar y canela por encima, miel o mermelada."],
+tips:["El pan un poco seco absorbe mejor la mezcla y no se desarma.","Con frutas frescas o un poco de dulce de leche quedan increíbles."]},
+{id:"d2",tipo:"desayuno",e:"🍳",n:"Huevos revueltos con tostadas",prep:5,coc:5,dif:"Fácil",p:2,
+d:"Cremosos y suaves: el desayuno salado más simple que existe.",
+ing:["4 huevos","2 cdas de leche o crema","1 cda de manteca","Sal y pimienta","4 rebanadas de pan","Ciboulette o verdeo picado (opcional)"],
+pasos:["Tostar el pan en la tostadora, en una sartén o al horno.","Batir los huevos con la leche, sal y pimienta, solo hasta integrar.","Derretir la manteca en una sartén a fuego bajo.","Volcar los huevos y esperar unos segundos a que empiecen a cuajar en los bordes.","Con una espátula, llevar el huevo despacio desde los bordes hacia el centro, formando pliegues.","Retirar del fuego cuando todavía estén un poco húmedos: terminan de cocinarse con el calor de la sartén.","Servir sobre las tostadas con el verdeo picado."],
+tips:["El secreto es el fuego bajo y la paciencia: así quedan cremosos.","Sumales queso rallado o jamón al final."]},
+{id:"d3",tipo:"desayuno",e:"🥣",n:"Avena cocida con banana",prep:2,coc:8,dif:"Fácil",p:1,
+d:"Un desayuno calentito y que llena, ideal para los días fríos.",
+ing:["1/2 taza de avena arrollada","1 taza de leche (o mitad agua)","1 banana","1 cdta de azúcar o miel","1 pizca de canela","1 pizca de sal","Nueces o pasas (opcional)"],
+pasos:["Poner la avena, la leche, la sal y la canela en una olla chica.","Cocinar a fuego medio, revolviendo, de 5 a 7 minutos, hasta que espese y quede cremosa.","Pisar la mitad de la banana e incorporarla a la avena: la endulza naturalmente.","Endulzar con azúcar o miel a gusto.","Servir en un bol con la otra mitad de la banana en rodajas, y más canela y nueces por encima."],
+tips:["En el microondas: 2 minutos a potencia máxima, revolviendo a la mitad.","Si queda muy espesa, agregale un chorrito de leche."]},
+{id:"d4",tipo:"desayuno",e:"🥤",n:"Licuado de banana y avena",prep:5,coc:0,dif:"Fácil",p:2,
+d:"Rápido, cremoso y para tomar al paso. Listo en 5 minutos.",
+ing:["2 bananas maduras","2 tazas de leche fría","3 cdas de avena","1 cda de miel o azúcar (opcional)","1 pizca de canela","Hielo (opcional)"],
+pasos:["Pelar las bananas y cortarlas en trozos.","Poner todo en la licuadora: banana, leche, avena, miel y canela.","Licuar 1 minuto, hasta que esté bien liso y espumoso.","Probar y ajustar el dulzor. Si lo querés más frío, sumar hielo y licuar unos segundos más.","Servir enseguida."],
+tips:["Con bananas congeladas queda más espeso, tipo batido.","Sumale una cucharada de cacao o unas frutillas para variar."]},
+{id:"d5",tipo:"desayuno",e:"🍓",n:"Yogur con frutas y avena tostada",prep:5,coc:5,dif:"Fácil",p:2,
+d:"Fresco, colorido y súper fácil, con avena tostada en sartén para darle crocante.",
+ing:["2 potes de yogur natural o de vainilla (unos 400 g)","4 cdas de avena","1 cda de miel","1 banana","6 frutillas (o la fruta que tengas)","Canela (opcional)"],
+pasos:["Tostar la avena en una sartén seca a fuego medio de 3 a 4 minutos, revolviendo, hasta que se dore y huela a tostado.","Apagar el fuego, agregar la miel y mezclar. Dejar enfriar: se vuelve crocante.","Cortar la banana en rodajas y las frutillas en cuartos.","Repartir el yogur en dos boles o vasos.","Cubrir con la fruta y la avena tostada. Espolvorear canela."],
+tips:["La avena tostada se puede hacer en cantidad y guardar hasta 2 semanas en un frasco cerrado.","Sirve cualquier fruta de estación: durazno, manzana o mandarina."]},
+{id:"d6",tipo:"desayuno",e:"🥞",n:"Pancakes esponjosos",prep:10,coc:15,dif:"Fácil",p:3,
+d:"Altos y esponjosos, como los de las películas. Con miel, fruta o dulce de leche.",
+ing:["1 taza de harina 0000 (unos 140 g)","2 cdtas de polvo de hornear","1 cda de azúcar","1 pizca de sal","1 huevo","3/4 taza de leche","2 cdas de manteca derretida","Manteca para la sartén"],
+pasos:["En un bol, mezclar la harina, el polvo de hornear, el azúcar y la sal.","En otro recipiente, batir el huevo con la leche y la manteca derretida.","Volcar los líquidos sobre los secos y mezclar apenas, solo hasta integrar: unos grumitos están bien.","Dejar reposar la mezcla 5 minutos.","Calentar una sartén a fuego medio-bajo y untarla con muy poca manteca. Verter 1/4 de taza de mezcla por pancake.","Cuando aparezcan burbujas en la superficie (unos 2 minutos), dar vuelta y cocinar 1 minuto más.","Servir apilados con miel, fruta o dulce de leche."],
+tips:["No batas de más: si se desarrolla el gluten, quedan chatos y duros.","Se pueden freezar y calentar en la tostadora."]},
+{id:"d7",tipo:"desayuno",e:"🍌",n:"Tortitas de banana y avena",prep:5,coc:10,dif:"Fácil",p:2,
+d:"Solo tres ingredientes, sin harina ni azúcar. Ideales para un desayuno rápido.",
+ing:["1 banana bien madura","1 huevo","4 cdas de avena","1 pizca de canela","Unas gotas de aceite o manteca","Miel y fruta para servir (opcional)"],
+pasos:["Pisar la banana con un tenedor hasta hacer un puré.","Agregar el huevo, la avena y la canela, y mezclar bien. Dejar reposar 3 minutos para que la avena se hidrate.","Calentar una sartén antiadherente a fuego medio-bajo con unas gotas de aceite.","Poner cucharadas de la mezcla formando tortitas chicas.","Cocinar 2 minutos, dar vuelta con cuidado y cocinar de 1 a 2 minutos más.","Servir tibias con miel o fruta."],
+tips:["Cuanto más madura la banana, más dulces quedan.","Hacelas chicas: así son más fáciles de dar vuelta."]},
+{id:"d8",tipo:"desayuno",e:"🥪",n:"Sándwich caliente de huevo y queso",prep:5,coc:8,dif:"Fácil",p:1,
+d:"Un desayuno salado y contundente para empezar el día con energía.",
+ing:["2 rebanadas de pan (o un pan de hamburguesa)","1 huevo","1 feta de queso de máquina","1 feta de jamón (opcional)","1 cdta de manteca","Sal y pimienta"],
+pasos:["Tostar el pan en una sartén con un poco de manteca. Reservar.","En la misma sartén, cocinar el huevo a fuego medio. Romper la yema si lo querés bien cocido.","Salpimentar y, cuando la clara esté firme, dar vuelta el huevo y apoyar encima la feta de queso.","Tapar 30 segundos para que el queso se derrita.","Armar el sándwich: pan, jamón, huevo con queso y la otra rebanada.","Cortar al medio y comer caliente."],
+tips:["Con palta o tomate queda muy completo.","Se puede envolver en papel para llevar."]},
+{id:"m1",tipo:"merienda",e:"🍰",n:"Bizcochuelo de vainilla",prep:15,coc:40,dif:"Fácil",p:8,
+d:"El bizcochuelo clásico de la abuela: alto, esponjoso y perfecto para acompañar el mate.",
+ing:["4 huevos","1 taza de azúcar (200 g)","1 1/2 taza de harina leudante (200 g)","1 cdta de esencia de vainilla","Ralladura de 1 limón (opcional)","Manteca y harina para el molde"],
+pasos:["Precalentar el horno a 180 °C. Enmantecar y enharinar un molde de 24 cm.","Batir los huevos con el azúcar a velocidad alta de 8 a 10 minutos, hasta que la mezcla esté muy espumosa y blanca y triplique su volumen (punto letra).","Agregar la vainilla y la ralladura.","Incorporar la harina tamizada en tres partes, con una espátula y movimientos envolventes para no bajar el batido.","Volcar en el molde y hornear de 35 a 40 minutos. No abrir el horno durante los primeros 25 minutos.","Está listo cuando, al pincharlo con un palillo, sale seco. Dejar enfriar 10 minutos y desmoldar."],
+tips:["El batido de huevos y azúcar es el secreto: si se hace bien, no hace falta polvo de hornear extra.","Si solo tenés harina común, sumá 2 cdtas de polvo de hornear por taza.","Se puede rellenar con dulce de leche o mermelada."]},
+{id:"m2",tipo:"merienda",e:"🍌",n:"Budín de banana",prep:15,coc:50,dif:"Fácil",p:8,
+d:"La mejor forma de usar esas bananas que se pusieron negras. Húmedo y aromático.",
+ing:["3 bananas muy maduras","2 huevos","1/2 taza de azúcar (100 g)","1/3 taza de aceite (80 ml)","1 1/2 taza de harina leudante (200 g)","1 cdta de canela","1 cdta de esencia de vainilla","Nueces picadas o chips de chocolate (opcional)"],
+pasos:["Precalentar el horno a 180 °C y enmantecar un molde de budín.","Pisar las bananas con un tenedor hasta hacer un puré.","Agregar los huevos, el azúcar, el aceite y la vainilla, y batir con un batidor de mano hasta integrar.","Incorporar la harina y la canela, y mezclar apenas, sin batir de más. Sumar las nueces si las usás.","Volcar en el molde y hornear de 45 a 50 minutos, hasta que al pinchar con un palillo salga seco.","Dejar entibiar 10 minutos antes de desmoldar."],
+tips:["Cuanto más negras las bananas, más dulce y sabroso queda el budín.","Si se dora mucho arriba antes de estar listo, cubrilo con papel aluminio.","Dura 4 días envuelto en film."]},
+{id:"m3",tipo:"merienda",e:"🥪",n:"Tostado de jamón y queso",prep:5,coc:6,dif:"Fácil",p:1,
+d:"El clásico de la merienda argentina: crocante por fuera y con el queso bien derretido.",
+ing:["2 rebanadas de pan de molde (o pan árabe)","2 fetas de jamón cocido","2 fetas de queso de máquina","1 cdta de manteca"],
+pasos:["Untar con manteca la cara externa de cada rebanada de pan.","Armar el sándwich con el jamón y el queso adentro (la manteca queda hacia afuera).","Calentar una sartén o sandwichera a fuego medio.","Cocinar el tostado de 2 a 3 minutos por lado, presionando con una espátula, hasta que esté dorado y el queso se derrita.","Cortar en triángulos y servir caliente."],
+tips:["Tapar la sartén ayuda a que el queso se derrita antes de que el pan se queme.","Sumale tomate u orégano para variar."]},
+{id:"m4",tipo:"merienda",e:"🥞",n:"Panqueques con dulce de leche",prep:10,coc:20,dif:"Fácil",p:4,
+d:"Finitos, dorados y rellenos de dulce de leche. Un clásico que nunca falla.",
+ing:["1 taza de harina 0000 (140 g)","2 huevos","1 1/2 taza de leche","1 cda de manteca derretida","1 pizca de sal","1 pizca de azúcar","Dulce de leche para rellenar","Azúcar para espolvorear (opcional)"],
+pasos:["Licuar o batir la harina, los huevos, la leche, la manteca, la sal y el azúcar hasta lograr una mezcla lisa y líquida, sin grumos.","Dejar reposar 15 minutos (si hay tiempo, más).","Calentar a fuego medio una sartén chica antiadherente y untarla apenas con manteca.","Verter un cucharón chico de mezcla y girar la sartén para que cubra todo el fondo en una capa fina.","Cocinar hasta que los bordes se despeguen (1 minuto), dar vuelta y cocinar 30 segundos más. Apilar en un plato.","Untar cada panqueque con dulce de leche y enrollarlo o doblarlo en cuatro."],
+tips:["El primer panqueque casi siempre sale feo: es normal, sirve para calibrar el fuego.","Se pueden quemar con azúcar por encima usando una cuchara caliente.","Los panqueques solos se pueden freezar apilados con separadores."]},
+{id:"m5",tipo:"merienda",e:"🧀",n:"Scones de queso",prep:15,coc:15,dif:"Fácil",p:6,
+d:"Salados, tiernos y rápidos. Ideales para el mate o el té.",
+ing:["2 tazas de harina leudante (280 g)","50 g de manteca fría","1 taza de queso rallado (100 g)","1 huevo","1/2 taza de leche (aprox.)","1 pizca de sal"],
+pasos:["Precalentar el horno a 200 °C y enmantecar una placa.","En un bol, mezclar la harina y la sal. Agregar la manteca fría en cubitos y frotarla con las yemas de los dedos hasta formar un arenado.","Sumar el queso rallado.","Batir el huevo con la leche, agregarlo de a poco y unir hasta formar una masa blanda, sin amasar de más.","Estirar con las manos hasta 2 cm de alto y cortar con un vaso o cortante.","Acomodar en la placa, pintar con leche y hornear de 12 a 15 minutos, hasta que estén dorados."],
+tips:["Que la manteca esté bien fría es la clave para que los scones queden tiernos.","Se pueden freezar crudos y hornear directo del freezer."]},
+{id:"m6",tipo:"merienda",e:"🍪",n:"Galletitas de avena",prep:15,coc:15,dif:"Fácil",p:6,
+d:"Caseras, crocantes por fuera y tiernas por dentro. Se hacen en un solo bol.",
+ing:["100 g de manteca blanda","3/4 taza de azúcar (150 g, mejor mitad mascabo)","1 huevo","1 cdta de esencia de vainilla","1 taza de harina leudante (140 g)","1 1/2 taza de avena (130 g)","1 cdta de canela","Pasas o chips de chocolate (opcional)"],
+pasos:["Precalentar el horno a 180 °C y forrar una placa con papel manteca o enmantecarla.","Batir la manteca con el azúcar hasta que quede cremosa. Agregar el huevo y la vainilla.","Sumar la harina, la avena y la canela, y mezclar hasta formar una masa. Incorporar las pasas o los chips.","Tomar porciones del tamaño de una nuez, formar bolitas y aplastarlas un poco sobre la placa, separadas entre sí.","Hornear de 12 a 15 minutos, hasta que los bordes estén dorados (el centro queda tierno).","Dejar enfriar 5 minutos sobre la placa: al enfriarse se endurecen."],
+tips:["No las dejes de más en el horno: se terminan de secar afuera.","Duran una semana en un frasco cerrado."]},
+{id:"m7",tipo:"merienda",e:"🎂",n:"Torta de yogur",prep:10,coc:40,dif:"Fácil",p:8,
+d:"La torta de vasito: todo se mide con el pote de yogur. Imposible que salga mal.",
+ing:["1 pote de yogur natural o de vainilla (unos 190 g)","3 huevos","2 potes de azúcar (medidos con el pote vacío)","3 potes de harina leudante","1 pote de aceite","Ralladura de 1 limón o naranja","Azúcar impalpable para decorar (opcional)"],
+pasos:["Precalentar el horno a 180 °C. Enmantecar y enharinar un molde de 24 cm (mejor si tiene agujero central).","Volcar el yogur en un bol y lavar y secar el pote: será la medida.","Agregar los huevos y el azúcar, y batir hasta integrar.","Sumar el aceite y la ralladura, y mezclar.","Incorporar la harina de a poco, sin batir de más.","Volcar en el molde y hornear de 35 a 40 minutos, hasta que esté dorada y un palillo salga seco. Desmoldar tibia y espolvorear con azúcar impalpable."],
+tips:["Con yogur de frutilla o durazno cambia todo el sabor.","Se puede bañar con un glaseado de jugo de limón y azúcar impalpable."]},
+{id:"m8",tipo:"merienda",e:"🧉",n:"Tortas fritas",prep:20,coc:15,dif:"Fácil",p:6,
+d:"Las de los días de lluvia. Con mate son una tradición que no falla.",
+ing:["500 g de harina 0000","1 cdta de sal","100 g de manteca o grasa derretida","1 taza de agua tibia (aprox.)","1 cdta de polvo de hornear (opcional)","Aceite o grasa para freír","Azúcar para espolvorear"],
+pasos:["En un bol, mezclar la harina, la sal y el polvo de hornear.","Agregar la manteca derretida y el agua tibia de a poco, uniendo hasta formar una masa suave que no se pegue en las manos.","Amasar 5 minutos y dejar descansar tapada 15 minutos.","Estirar la masa hasta 1/2 cm de espesor y cortar discos con un plato chico o un vaso. Hacer un agujerito o un corte en el centro de cada uno (así no se inflan).","Freír de a pocas en aceite caliente, de 1 a 2 minutos por lado, hasta que estén doradas.","Escurrir sobre papel de cocina y pasarlas por azúcar en caliente."],
+tips:["La receta tradicional usa grasa vacuna: así quedan más crocantes.","Si el aceite está muy caliente, se queman por fuera y quedan crudas por dentro: usá fuego medio.","Comelas el mismo día: recién hechas son mucho más ricas."]},
+{id:"a1",tipo:"almuerzo",e:"🍝",n:"Fideos con manteca y queso",prep:5,coc:12,dif:"Fácil",p:2,
+d:"El clásico salvavidas: rápido, económico y siempre rico. Ideal para un mediodía con poco tiempo.",
+ing:["250 g de fideos secos (tirabuzón, mostachol o spaghetti)","3 litros de agua","1 cda de sal gruesa","40 g de manteca","4 cdas de queso rallado","Pimienta negra a gusto","Nuez moscada (opcional)"],
+pasos:["Poner a hervir el agua en una olla grande. Cuando hierva a borbotones, agregar la sal gruesa.","Sumar los fideos y revolver durante el primer minuto para que no se peguen. Cocinar el tiempo que indique el paquete (en general de 8 a 11 minutos) y probar uno un minuto antes para que queden al dente.","Antes de colar, reservar media taza del agua de cocción.","Colar los fideos y volverlos a la olla caliente, fuera del fuego.","Agregar la manteca en trozos y mezclar hasta que se derrita y cubra todos los fideos. Si quedan secos, sumar de a cucharadas el agua reservada: ayuda a formar una salsa cremosa.","Incorporar la mitad del queso rallado, pimienta y una pizca de nuez moscada. Mezclar bien.","Servir enseguida y terminar con el resto del queso por encima."],
+tips:["El agua de cocción tiene almidón: es el secreto para que la manteca y el queso se liguen.","Si tenés un diente de ajo, doralo en la manteca antes de mezclar para darle más sabor.","Se puede sumar una lata de atún o jamón picado para hacerlo más completo."]},
+
+{id:"a2",tipo:"almuerzo",e:"🥚",n:"Tortilla de papas",prep:15,coc:30,dif:"Media",p:4,
+d:"Jugosa por dentro y dorada por fuera. Rinde mucho y se puede comer caliente o fría.",
+ing:["4 papas medianas (unos 800 g)","1 cebolla grande","6 huevos","1 taza de aceite (para freír)","Sal a gusto","Pimienta (opcional)"],
+pasos:["Pelar las papas y cortarlas en láminas finas o cubitos chicos. Pelar la cebolla y cortarla en pluma fina.","Calentar el aceite en una sartén a fuego medio. Agregar papas y cebolla con una pizca de sal. Cocinar de 15 a 20 minutos, moviendo cada tanto, hasta que las papas estén tiernas (se tienen que romper al pincharlas) sin dorarse demasiado.","Colar las papas para quitar el exceso de aceite y dejar 2 cucharadas en la sartén.","En un bol grande, batir los huevos con sal y pimienta. Agregar las papas calientes y mezclar. Dejar reposar 5 minutos para que la papa absorba el huevo.","Calentar la sartén a fuego medio. Volcar la mezcla y emparejar. Cocinar de 4 a 5 minutos, moviendo la sartén para que no se pegue y despegando los bordes con una espátula.","Para darla vuelta: tapar la sartén con un plato más grande, girar con un movimiento firme y deslizar la tortilla de nuevo a la sartén del lado crudo.","Cocinar de 2 a 4 minutos más, según si la querés más jugosa o más cocida. Dejar reposar unos minutos antes de cortar."],
+tips:["Una tapa de olla plana también sirve para dar vuelta la tortilla.","Si te da miedo darla vuelta, terminala 10 minutos en el horno a 180 °C.","El aceite que sobra de freír las papas se puede colar y reutilizar."]},
+
+{id:"a3",tipo:"almuerzo",e:"🍗",n:"Pollo al horno con papas",prep:15,coc:60,dif:"Fácil",p:4,
+d:"Un clásico de domingo que se hace solo en el horno: pollo dorado y papas que absorben todo el jugo.",
+ing:["6 presas de pollo (pata y muslo) o 1 pollo trozado","5 papas medianas","1 cebolla","2 dientes de ajo","Jugo de 1 limón","3 cdas de aceite","1 cdta de orégano","1 cdta de pimentón","Sal y pimienta","1/2 taza de agua o caldo"],
+pasos:["Precalentar el horno a 200 °C (fuerte).","Pelar las papas y cortarlas en gajos. Cortar la cebolla en aros gruesos. Picar el ajo.","En un bol, mezclar aceite, jugo de limón, ajo, orégano, pimentón, sal y pimienta. Pintar bien las presas con esta mezcla, también por debajo de la piel si se puede.","Distribuir las papas y la cebolla en una fuente, salarlas y rociarlas con un hilo de aceite. Acomodar el pollo encima, con la piel hacia arriba.","Agregar el agua o caldo en la base de la fuente para que no se seque.","Hornear 30 minutos, dar vuelta las presas y las papas, y hornear de 25 a 30 minutos más, hasta que el pollo esté dorado y, al pincharlo, el jugo salga transparente.","Dejar reposar 5 minutos fuera del horno y servir con el jugo de la fuente."],
+tips:["Si podés, adobá el pollo una hora antes (o la noche anterior, en la heladera): queda mucho más sabroso.","Para papas más crocantes, hervilas 5 minutos antes de hornearlas.","Sumá zanahoria o batata en gajos para variar."]},
+
+{id:"a4",tipo:"almuerzo",e:"🍚",n:"Arroz con pollo",prep:15,coc:30,dif:"Fácil",p:4,
+d:"Plato único, completo y de una sola olla. Rendidor y perfecto para hacer de más y guardar.",
+ing:["2 pechugas de pollo (o 4 muslos sin hueso)","1 1/2 taza de arroz largo fino","1 cebolla","1 morrón rojo","1 zanahoria","2 dientes de ajo","3 tazas de caldo caliente (o agua con un cubito)","1 cdta de pimentón","1 cdta de cúrcuma o azafrán (opcional, para el color)","2 cdas de aceite","Sal y pimienta","1/2 taza de arvejas (opcional)"],
+pasos:["Cortar el pollo en cubos de 2 a 3 cm y salpimentar. Picar la cebolla, el morrón y el ajo. Rallar la zanahoria.","Calentar el aceite en una olla o sartén honda y dorar el pollo a fuego fuerte de 4 a 5 minutos. Retirar y reservar.","En la misma olla, bajar a fuego medio y rehogar cebolla, morrón y zanahoria 5 minutos, hasta que estén tiernos. Sumar el ajo y cocinar 1 minuto más.","Agregar el arroz y revolver 2 minutos para que se nacare (que se vea brillante).","Volver el pollo a la olla, condimentar con pimentón, cúrcuma, sal y pimienta. Verter el caldo caliente.","Cuando hierva, bajar al mínimo, tapar y cocinar de 15 a 18 minutos sin revolver, hasta que el arroz absorba el líquido. Sumar las arvejas los últimos 5 minutos.","Apagar el fuego y dejar reposar tapado 5 minutos. Separar los granos con un tenedor antes de servir."],
+tips:["La proporción clave es 2 tazas de líquido por cada taza de arroz.","No destapes la olla mientras se cocina: se escapa el vapor y el arroz queda duro.","Si sobra, se recalienta muy bien al día siguiente con un chorrito de agua."]},
+
+{id:"a5",tipo:"almuerzo",e:"🥩",n:"Milanesas con puré",prep:25,coc:25,dif:"Fácil",p:4,
+d:"El almuerzo favorito de todos: milanesas crocantes con un puré bien cremoso.",
+ing:["# Para las milanesas","8 milanesas de carne (nalga o peceto) o de pollo","3 huevos","2 dientes de ajo picados","2 cdas de perejil picado","2 tazas de pan rallado","Sal y pimienta","Aceite para freír (o rociador para horno)","# Para el puré","1 kg de papas","50 g de manteca","1/2 taza de leche caliente","Sal y nuez moscada"],
+pasos:["Batir los huevos con ajo, perejil, sal y pimienta en un plato hondo.","Pasar cada filete por el huevo y luego por pan rallado, presionando con la mano para que se adhiera bien. Para una capa más gruesa, repetir huevo y pan rallado.","Pelar las papas, cortarlas en trozos iguales y ponerlas en una olla con agua fría y sal. Hervir 20 minutos, hasta que estén bien tiernas.","Mientras tanto, cocinar las milanesas: fritas en aceite caliente de 2 a 3 minutos por lado, o al horno a 200 °C sobre una placa aceitada, 10 minutos por lado.","Escurrir las milanesas fritas sobre papel de cocina.","Colar las papas y pisarlas en caliente con la manteca. Agregar la leche de a poco mientras se mezcla, hasta lograr una textura suave. Condimentar con sal y nuez moscada.","Servir las milanesas con el puré y una rodaja de limón."],
+tips:["Si compraste las milanesas ya rebozadas, arrancá directo desde el paso 3.","Para un puré más liso, pisá las papas bien calientes y nunca uses licuadora (queda gomoso).","Las milanesas crudas rebozadas se pueden freezar separadas con papel film."]},
+
+{id:"a6",tipo:"almuerzo",e:"🥗",n:"Ensalada de arroz y atún",prep:15,coc:15,dif:"Fácil",p:3,
+d:"Fresca, completa y sin horno. Perfecta para el verano o para llevar en un táper.",
+ing:["1 taza de arroz","1 lata de atún al natural","2 tomates","2 huevos","1 lata chica de choclo en granos","1/2 cebolla morada o de verdeo (opcional)","3 cdas de aceite","Jugo de 1/2 limón","Sal y pimienta","2 cdas de mayonesa (opcional)"],
+pasos:["Hervir el arroz en abundante agua con sal durante 15 minutos. Colar y pasar por agua fría para cortar la cocción. Dejar escurrir bien.","Al mismo tiempo, hervir los huevos 10 minutos. Enfriarlos en agua fría, pelarlos y picarlos.","Cortar los tomates en cubos y quitarles el exceso de semillas. Picar fina la cebolla.","Escurrir el atún y el choclo.","En una ensaladera, mezclar el arroz frío con todos los ingredientes.","Preparar el aderezo batiendo aceite, limón, sal y pimienta. Volcarlo sobre la ensalada y mezclar. Si te gusta más cremosa, sumá la mayonesa.","Llevar a la heladera al menos 15 minutos antes de servir."],
+tips:["Es ideal para hacer la noche anterior: al otro día está más sabrosa.","Podés sumar arvejas, zanahoria rallada o aceitunas.","Dura hasta 2 días en la heladera en un recipiente cerrado."]},
+
+{id:"a7",tipo:"almuerzo",e:"🍔",n:"Hamburguesas caseras",prep:15,coc:10,dif:"Fácil",p:4,
+d:"Mucho más ricas que las compradas y listas en minutos. Armalas a gusto de cada uno.",
+ing:["600 g de carne picada (común o especial)","1 huevo","3 cdas de pan rallado","1 diente de ajo picado (opcional)","1 cdta de sal","Pimienta","4 panes de hamburguesa","4 fetas de queso de máquina","Hojas de lechuga","1 tomate en rodajas","Kétchup, mayonesa o mostaza"],
+pasos:["En un bol, mezclar la carne con el huevo, el pan rallado, el ajo, sal y pimienta. Integrar con las manos sin amasar de más.","Dividir en 4 bollos iguales y aplastarlos para formar medallones de 1,5 cm de alto, un poco más grandes que el pan (se achican al cocinarse).","Hacer una pequeña hendidura en el centro de cada medallón con el pulgar para que no se inflen.","Calentar una plancha o sartén a fuego fuerte con unas gotas de aceite. Cocinar las hamburguesas de 3 a 4 minutos por lado sin aplastarlas.","En el último minuto, poner una feta de queso encima y tapar para que se derrita.","Tostar los panes en la misma plancha.","Armar: pan, aderezo, lechuga, hamburguesa con queso, tomate y la tapa."],
+tips:["No aplastes la hamburguesa mientras se cocina: pierde todo el jugo.","Se pueden armar y freezar crudas, separadas con papel manteca.","Acompañalas con papas al horno o una ensalada."]},
+
+{id:"a8",tipo:"almuerzo",e:"🍲",n:"Guiso de lentejas",prep:15,coc:45,dif:"Fácil",p:6,
+d:"Calentito, nutritivo y económico. Un plato de olla que mejora al día siguiente.",
+ing:["400 g de lentejas secas","1 cebolla","1 morrón","2 zanahorias","2 papas","2 dientes de ajo","1 lata de tomate triturado o puré de tomate","1 cdta de pimentón dulce","1 cdta de comino (opcional)","1 hoja de laurel","1,5 litros de caldo o agua","2 cdas de aceite","Sal y pimienta","1 chorizo colorado o panceta (opcional)"],
+pasos:["Lavar las lentejas en un colador. Si se puede, dejarlas en remojo 2 horas antes (acorta la cocción).","Picar la cebolla, el morrón y el ajo. Cortar las zanahorias y las papas en cubos medianos.","En una olla grande, calentar el aceite y rehogar la cebolla y el morrón a fuego medio 5 minutos. Si usás chorizo o panceta, agregarlos en rodajas y dorar.","Sumar el ajo, el pimentón y el comino, y revolver 1 minuto sin que se queme.","Incorporar el tomate, las lentejas, las zanahorias, las papas, el laurel y el caldo. Salpimentar.","Llevar a hervor, bajar el fuego, tapar en parte y cocinar de 35 a 40 minutos, revolviendo cada tanto, hasta que las lentejas estén tiernas y el guiso espese. Si se seca, agregar agua caliente.","Retirar el laurel, ajustar la sal y dejar reposar 5 minutos antes de servir."],
+tips:["Se freeza perfecto en porciones.","Un chorrito de vinagre o jugo de limón al servir realza mucho el sabor.","Para una versión vegetariana, salteá zapallo en cubos en lugar del chorizo."]},
+
+{id:"a9",tipo:"almuerzo",e:"🌽",n:"Polenta con salsa y queso",prep:5,coc:20,dif:"Fácil",p:4,
+d:"Económica, reconfortante y lista en 20 minutos: cremosa por dentro y con salsa casera arriba.",
+ing:["# Para la polenta","1 taza de polenta instantánea (unos 200 g)","4 tazas de agua (o mitad leche)","1 cdta de sal","30 g de manteca","4 cdas de queso rallado","# Para la salsa","1 cebolla","1 diente de ajo","1 lata de tomate triturado","1 cdta de orégano","1 cdta de azúcar","2 cdas de aceite","Sal y pimienta"],
+pasos:["Salsa: picar la cebolla y el ajo. Rehogarlos en el aceite a fuego medio 5 minutos, hasta que la cebolla esté transparente.","Agregar el tomate, el orégano, el azúcar, sal y pimienta. Cocinar a fuego bajo de 12 a 15 minutos, revolviendo cada tanto, hasta que espese.","Polenta: hervir el agua con la sal en una olla. Bajar el fuego y volcar la polenta en forma de lluvia, revolviendo sin parar con un batidor o una cuchara de madera para que no se formen grumos.","Cocinar revolviendo de 1 a 3 minutos (según el paquete), hasta que espese y se despegue de las paredes.","Apagar el fuego y agregar la manteca y el queso rallado. Mezclar bien.","Servir la polenta en platos hondos, cubrir con la salsa caliente y espolvorear más queso."],
+tips:["Si sobra, volcala en una fuente y dejala enfriar. Al otro día cortala en cuadrados para dorarla a la plancha o gratinarla.","Cuidado al volcar la polenta: salpica. Usá una cuchara de mango largo.","Sumale carne picada a la salsa para hacerla más completa."]},
+
+{id:"a10",tipo:"almuerzo",e:"🧆",n:"Albóndigas con arroz",prep:20,coc:35,dif:"Fácil",p:4,
+d:"Tiernas, en salsa de tomate casera y con arroz blanco. Un plato familiar que gusta a todos.",
+ing:["# Para las albóndigas","500 g de carne picada","1 huevo","1/2 taza de pan rallado (o miga de pan remojada en leche)","1 diente de ajo picado","2 cdas de perejil picado","3 cdas de queso rallado","Sal y pimienta","# Para la salsa","1 cebolla","1 morrón","1 lata de tomate triturado","1/2 taza de agua","1 cdta de orégano","Sal","# Para acompañar","1 1/2 taza de arroz"],
+pasos:["En un bol, mezclar la carne, el huevo, el pan rallado, el ajo, el perejil, el queso, sal y pimienta hasta integrar.","Con las manos húmedas, formar bolitas del tamaño de una nuez (salen unas 20).","En una olla con un poco de aceite, dorar las albóndigas por todos lados a fuego medio-alto, unos 5 minutos. Retirar.","En la misma olla, rehogar la cebolla y el morrón picados 5 minutos.","Agregar el tomate, el agua, el orégano y sal. Cuando hierva, volver a poner las albóndigas, tapar y cocinar a fuego bajo 20 minutos, moviendo la olla con cuidado cada tanto.","Mientras tanto, hervir el arroz en agua con sal de 15 a 18 minutos y colar.","Servir el arroz con las albóndigas y abundante salsa por encima."],
+tips:["Mojarte las manos con agua evita que la carne se pegue al formar las bolitas.","También quedan muy bien con fideos o puré.","Se pueden freezar ya cocidas, con la salsa."]},
+
+{id:"a11",tipo:"almuerzo",e:"🥘",n:"Pastel de papa",prep:30,coc:30,dif:"Media",p:6,
+d:"Capas de puré cremoso y carne bien condimentada, gratinadas al horno.",
+ing:["# Para el relleno","600 g de carne picada","2 cebollas","1 morrón rojo","2 dientes de ajo","2 huevos duros (opcional)","1/2 taza de aceitunas verdes (opcional)","1 cdta de pimentón","1 cdta de comino","Sal y pimienta","# Para el puré","1,5 kg de papas","50 g de manteca","1/2 taza de leche","1 yema (para dorar)","Sal y nuez moscada","Queso rallado o azúcar para gratinar"],
+pasos:["Pelar las papas, cortarlas en trozos y hervirlas en agua con sal 20 minutos. Colar y hacer un puré con la manteca, la leche, sal y nuez moscada.","Mientras se hierven las papas, picar las cebollas, el morrón y el ajo. Rehogarlos en aceite a fuego medio durante 8 minutos.","Agregar la carne picada, desarmándola con una cuchara, y cocinar hasta que pierda el color rosado. Condimentar con pimentón, comino, sal y pimienta. Sumar las aceitunas y el huevo duro picado.","Precalentar el horno a 200 °C y enmantecar una fuente.","Armar: una capa con la mitad del puré en la base, el relleno de carne encima y el resto del puré arriba, emparejando con una espátula.","Pintar con la yema batida y marcar la superficie con un tenedor. Espolvorear queso rallado (o una cucharada de azúcar, a la manera tradicional).","Hornear de 20 a 25 minutos, hasta que esté bien dorado. Dejar reposar 10 minutos antes de cortar."],
+tips:["El reposo es importante: si lo cortás enseguida, se desarma.","La versión con azúcar arriba es la más tradicional en Argentina: agridulce y riquísima.","Se puede armar con anticipación y hornear en el momento."]},
+
+{id:"a12",tipo:"almuerzo",e:"🥩",n:"Bife a la plancha con ensalada",prep:10,coc:10,dif:"Fácil",p:2,
+d:"Rápido, simple y sabroso. La clave está en una plancha bien caliente.",
+ing:["2 bifes de cuadril, nalga o bife angosto (2 cm de alto)","Sal gruesa","Pimienta","1/2 planta de lechuga","2 tomates","1/2 cebolla","1 zanahoria (opcional)","Aceite, vinagre y sal para condimentar","Chimichurri (opcional)"],
+pasos:["Sacar la carne de la heladera 15 minutos antes de cocinarla para que no esté helada.","Lavar y secar bien la lechuga y cortarla con las manos. Cortar los tomates en gajos y la cebolla en pluma fina. Rallar la zanahoria.","Calentar la plancha o sartén a fuego fuerte durante varios minutos, hasta que esté muy caliente. Untarla con unas gotas de aceite.","Apoyar los bifes y no moverlos: cocinarlos 3 minutos para que se forme la costra dorada.","Dar vuelta, salar el lado cocido con sal gruesa y cocinar de 2 a 4 minutos más, según el punto que prefieras (jugoso, a punto o cocido).","Retirar y dejar reposar la carne 3 minutos sobre una tabla para que los jugos se redistribuyan.","Condimentar la ensalada con aceite, vinagre y sal justo antes de servir, y servirla junto al bife."],
+tips:["Salá siempre del lado ya cocido: si salás antes, la carne suelta jugo y no se dora.","Para saber el punto: jugoso cede al presionarlo; cocido está firme.","Si la cebolla te resulta fuerte, dejala 10 minutos en agua fría antes de usarla."]},
+
+{id:"c1",tipo:"cena",e:"🍳",n:"Revuelto de zapallitos",prep:10,coc:15,dif:"Fácil",p:2,
+d:"Liviano, rápido y con pocos ingredientes. Ideal para una cena de entre semana.",
+ing:["4 zapallitos redondos (o 2 zucchinis)","1 cebolla","1 diente de ajo (opcional)","4 huevos","3 cdas de queso rallado","2 cdas de aceite","Sal, pimienta y nuez moscada"],
+pasos:["Lavar los zapallitos, cortarles los extremos y cortarlos en cubos chicos (no hace falta pelarlos). Picar la cebolla y el ajo.","Calentar el aceite en una sartén grande y rehogar la cebolla a fuego medio 4 minutos.","Agregar los zapallitos y el ajo, salar y cocinar de 8 a 10 minutos revolviendo, hasta que estén tiernos y hayan soltado su agua.","Batir los huevos con el queso, pimienta y una pizca de nuez moscada.","Volcar los huevos sobre los zapallitos y revolver suavemente a fuego bajo de 1 a 2 minutos, hasta que el huevo esté cuajado pero cremoso.","Servir enseguida, con pan tostado."],
+tips:["Dejá que el zapallito suelte el agua antes de agregar el huevo; si no, el revuelto queda aguado.","Podés sumar choclo, jamón en cubitos o queso cremoso.","También sirve como relleno para tartas o empanadas."]},
+
+{id:"c2",tipo:"cena",e:"🥧",n:"Tarta de jamón y queso",prep:15,coc:40,dif:"Fácil",p:6,
+d:"Infalible y rendidora. Se come caliente o fría y es ideal para viandas.",
+ing:["2 tapas de tarta (pascualina o criolla)","200 g de jamón cocido","250 g de queso de máquina o mozzarella","4 huevos","1 taza de leche (o crema)","Sal, pimienta y nuez moscada","1 cda de manteca para la tartera"],
+pasos:["Precalentar el horno a 180 °C y enmantecar una tartera de 26 cm.","Forrar la tartera con una tapa, dejando que sobresalga un poco del borde. Pinchar la base con un tenedor.","Cortar el jamón y el queso en tiras o cubos y distribuirlos sobre la masa.","Batir los huevos con la leche, sal, pimienta y nuez moscada. Volcar sobre el relleno.","Cubrir con la segunda tapa, unir los bordes haciendo un repulgue (doblando la masa hacia adentro) y pinchar la superficie para que salga el vapor.","Opcional: pintar con huevo batido para que quede bien dorada.","Hornear de 35 a 40 minutos, hasta que la masa esté dorada y el relleno firme. Dejar entibiar 10 minutos antes de cortar."],
+tips:["Si querés usar una sola tapa, hacela abierta: el relleno se gratina arriba.","Sumale cebolla rehogada o choclo para variar.","Dura 3 días en la heladera y se recalienta bien en el horno."]},
+
+{id:"c3",tipo:"cena",e:"🥣",n:"Sopa de verduras",prep:15,coc:35,dif:"Fácil",p:4,
+d:"Reconfortante y súper simple. Una buena forma de aprovechar las verduras de la heladera.",
+ing:["2 papas","2 zanahorias","1 trozo de zapallo (300 g)","1 cebolla","1 puerro o 2 cebollas de verdeo","1 rama de apio (opcional)","2 litros de agua","1 cubito de caldo (opcional)","1 puñado de fideos cabello de ángel o municiones (opcional)","Sal y pimienta","Queso rallado para servir"],
+pasos:["Pelar y cortar todas las verduras en cubos chicos de tamaño parecido, para que se cocinen parejo.","En una olla grande con un chorrito de aceite, rehogar la cebolla y el puerro 5 minutos.","Agregar el resto de las verduras y revolver 2 minutos.","Cubrir con el agua, sumar el cubito, sal y pimienta. Llevar a hervor y bajar el fuego.","Cocinar tapado 25 minutos, hasta que las verduras estén tiernas.","Si querés fideos, agregarlos los últimos 5 a 8 minutos (según el paquete).","Ajustar la sal y servir bien caliente con queso rallado."],
+tips:["Para hacerla crema, procesá las verduras con parte del caldo antes de sumar los fideos.","Aguanta 3 días en la heladera y se freeza muy bien.","Un huevo batido agregado al final en hilo, mientras revolvés, la hace más sustanciosa."]},
+
+{id:"c4",tipo:"cena",e:"🍕",n:"Pizza casera rápida",prep:10,coc:15,dif:"Fácil",p:3,
+d:"Con prepizza comprada, en 20 minutos hay pizza. Ideal para una noche sin ganas de cocinar mucho.",
+ing:["1 prepizza grande","1/2 taza de puré de tomate o salsa","1 cdta de orégano","1 diente de ajo picado (opcional)","300 g de mozzarella","Aceitunas verdes","Aceite de oliva","Sal"],
+pasos:["Precalentar el horno al máximo (220 a 250 °C) durante 10 minutos.","Mezclar el puré de tomate con el orégano, el ajo, una pizca de sal y un chorrito de aceite.","Untar la prepizza con la salsa y dejar un borde libre de 1 cm.","Hornear la prepizza solo con salsa durante 5 minutos, para que la base quede crocante.","Retirar, cubrir con la mozzarella cortada en tiras o rallada y repartir las aceitunas.","Volver al horno de 8 a 10 minutos más, hasta que el queso esté derretido y burbujeante.","Terminar con orégano y un hilo de aceite. Cortar en porciones y servir."],
+tips:["Cocinarla en la parte baja del horno hace que la base se dore mejor.","Sumale jamón, tomate en rodajas, cebolla o huevo duro para variar.","Masa casera: 500 g de harina, 300 ml de agua tibia, 10 g de levadura seca, sal y un chorrito de aceite. Dejar levar 1 hora."]},
+
+{id:"c5",tipo:"cena",e:"🌯",n:"Wraps de pollo",prep:15,coc:10,dif:"Fácil",p:2,
+d:"Frescos, prácticos y para comer con la mano. Una cena distinta en 25 minutos.",
+ing:["4 tortillas de trigo (rapiditas)","2 pechugas de pollo","1 cdta de pimentón","1/2 cdta de comino","1 cdta de ajo en polvo","Jugo de 1/2 limón","Hojas de lechuga","2 tomates","1/2 cebolla morada (opcional)","4 cdas de queso crema o mayonesa","Sal y pimienta"],
+pasos:["Cortar las pechugas en tiras finas. Condimentar con pimentón, comino, ajo en polvo, limón, sal y pimienta. Dejar reposar 5 minutos.","Calentar una sartén con un poco de aceite a fuego fuerte y saltear el pollo de 6 a 8 minutos, hasta que esté dorado y bien cocido.","Lavar la lechuga, cortar los tomates en cubos y la cebolla en pluma fina.","Calentar las tortillas 20 segundos por lado en una sartén seca para que se vuelvan flexibles.","Untar cada tortilla con queso crema. Colocar en el centro lechuga, pollo, tomate y cebolla.","Doblar los extremos laterales hacia adentro y enrollar bien ajustado. Cortar al medio en diagonal."],
+tips:["Si se abren, apoyalos 1 minuto con la unión hacia abajo en la sartén caliente: se sellan.","Podés sumar palta, queso rallado o choclo.","Como variante, reemplazá el pollo por carne picada condimentada."]},
+
+{id:"c6",tipo:"cena",e:"🍳",n:"Omelette de queso y tomate",prep:5,coc:5,dif:"Fácil",p:1,
+d:"Cena exprés para una persona en 10 minutos: esponjosa y con queso derretido.",
+ing:["3 huevos","1 cda de leche (opcional)","1 tomate chico","2 fetas de queso de máquina o un puñado de mozzarella","1 cdta de manteca o aceite","Sal, pimienta y orégano"],
+pasos:["Cortar el tomate en cubitos y quitarle las semillas. Cortar el queso en tiritas.","Batir los huevos con la leche, sal y pimienta hasta que estén espumosos.","Calentar la manteca en una sartén antiadherente a fuego medio. Cuando haga espuma, volcar los huevos.","Dejar que se asienten unos segundos y, con una espátula, llevar los bordes hacia el centro inclinando la sartén para que el huevo crudo ocupe los espacios.","Cuando la superficie esté casi cuajada pero húmeda, poner el queso y el tomate sobre una mitad y espolvorear orégano.","Doblar la otra mitad encima, tapar y dejar 1 minuto a fuego bajo para que el queso se derrita.","Deslizar al plato y servir enseguida."],
+tips:["El fuego medio-bajo es clave: a fuego fuerte, el omelette queda duro.","Sumale jamón, espinaca o champiñones.","Acompañalo con una ensalada verde o pan tostado."]},
+
+{id:"c7",tipo:"cena",e:"🥔",n:"Papas rellenas al horno",prep:15,coc:55,dif:"Fácil",p:4,
+d:"Papas asadas y rellenas con su propio puré, jamón y queso. Gratinadas y doradas.",
+ing:["4 papas grandes","150 g de jamón cocido","150 g de queso de máquina o mozzarella","30 g de manteca","3 cdas de leche","2 cdas de queso rallado","Sal, pimienta y nuez moscada","Cebolla de verdeo (opcional)"],
+pasos:["Precalentar el horno a 200 °C. Lavar bien las papas (con cáscara) y pincharlas con un tenedor.","Envolverlas en papel aluminio y hornearlas de 40 a 45 minutos, hasta que un cuchillo entre fácil. (Opción rápida: de 8 a 10 minutos en el microondas.)","Dejarlas entibiar, cortarlas al medio a lo largo y retirar la pulpa con una cuchara, dejando 1/2 cm junto a la cáscara.","Pisar la pulpa con manteca, leche, sal, pimienta y nuez moscada. Agregar el jamón picado, la mitad del queso en cubitos y el verdeo.","Rellenar las cáscaras con la mezcla y cubrir con el resto del queso y el queso rallado.","Hornear de 10 a 12 minutos más, hasta gratinar."],
+tips:["Con una ensalada al lado, son una cena completa.","Probá rellenarlas con choclo cremoso o atún.","Se pueden dejar armadas y gratinar en el momento."]},
+
+{id:"c8",tipo:"cena",e:"🍝",n:"Fideos con salsa de tomate",prep:10,coc:25,dif:"Fácil",p:4,
+d:"La salsa fileto de siempre, casera y llena de sabor. Simple pero imbatible.",
+ing:["400 g de fideos (spaghetti, tallarines o mostachol)","1 lata de tomates triturados o perita","1 cebolla","2 dientes de ajo","3 cdas de aceite (mejor de oliva)","1 cdta de azúcar","1 cdta de orégano o unas hojas de albahaca","1 hoja de laurel","Sal y pimienta","Queso rallado para servir"],
+pasos:["Picar la cebolla bien fina y el ajo.","En una cacerola, calentar el aceite a fuego medio y rehogar la cebolla de 6 a 8 minutos, hasta que esté transparente y tierna. Sumar el ajo y cocinar 1 minuto sin dorar.","Agregar el tomate, el azúcar (corta la acidez), el laurel, sal y pimienta. Cocinar a fuego bajo, semitapado, de 15 a 20 minutos, revolviendo cada tanto.","Mientras tanto, hervir los fideos en abundante agua con sal según el paquete. Reservar media taza del agua de cocción.","Retirar el laurel de la salsa y agregar el orégano o la albahaca.","Colar los fideos y mezclarlos con la salsa en la cacerola durante 1 minuto, sumando un poco del agua reservada si hace falta.","Servir con abundante queso rallado."],
+tips:["Si usás tomates perita enteros, aplastalos con una cuchara mientras se cocinan.","La salsa se freeza muy bien: hacé el doble.","Sumale carne picada para una boloñesa rápida."]},
+
+{id:"c9",tipo:"cena",e:"🥒",n:"Zapallitos rellenos",prep:20,coc:30,dif:"Fácil",p:4,
+d:"Un clásico de la cocina casera: zapallitos tiernos con relleno gratinado.",
+ing:["6 zapallitos redondos","1 cebolla","1/2 morrón","1 diente de ajo","2 huevos","1/2 taza de queso rallado","3 cdas de pan rallado","100 g de queso cremoso o mozzarella (opcional)","Sal, pimienta y nuez moscada","2 cdas de aceite"],
+pasos:["Lavar los zapallitos y hervirlos enteros en agua con sal de 8 a 10 minutos, hasta que estén apenas tiernos. Escurrir y dejar entibiar.","Cortar una tapa a cada uno (o cortarlos al medio) y vaciarlos con una cuchara, dejando 1/2 cm de pared. Picar la pulpa y escurrirla bien.","Picar la cebolla, el morrón y el ajo, y rehogarlos en aceite 5 minutos. Agregar la pulpa y cocinar 5 minutos más, hasta que se seque el líquido.","Fuera del fuego, mezclar con los huevos, la mitad del queso rallado, sal, pimienta y nuez moscada. Sumar el queso cremoso en cubitos.","Precalentar el horno a 200 °C. Acomodar los zapallitos en una fuente aceitada y rellenarlos.","Espolvorear con el pan rallado mezclado con el resto del queso rallado. Rociar con un hilo de aceite.","Hornear de 15 a 20 minutos, hasta que estén dorados."],
+tips:["Para una versión más completa, sumá 250 g de carne picada al relleno en el paso 3.","Escurrir bien la pulpa evita que el relleno quede aguado.","Quedan muy bien acompañados de arroz blanco."]},
+
+{id:"c10",tipo:"cena",e:"🐟",n:"Fideos con atún",prep:5,coc:15,dif:"Fácil",p:3,
+d:"Una cena de alacena: con lo que hay en casa sale un plato rico en 20 minutos.",
+ing:["300 g de fideos (penne o spaghetti)","2 latas de atún al natural o en aceite","2 tomates (o 1/2 lata de tomate)","1 cebolla chica","2 dientes de ajo","3 cdas de aceite","2 cdas de perejil picado","Jugo de 1/2 limón (opcional)","Sal y pimienta"],
+pasos:["Poner a hervir abundante agua con sal para los fideos.","Picar la cebolla y el ajo. Cortar los tomates en cubitos.","Cocinar los fideos según el paquete. Reservar media taza del agua de cocción.","Mientras tanto, rehogar la cebolla 4 minutos en una sartén grande con el aceite. Sumar el ajo y cocinar 1 minuto.","Agregar el tomate y cocinar 5 minutos, hasta que se ablande. Incorporar el atún escurrido y desmenuzado, salpimentar y calentar 2 minutos.","Colar los fideos y pasarlos a la sartén. Mezclar con un poco del agua reservada hasta que todo quede jugoso.","Terminar con perejil y unas gotas de limón."],
+tips:["Si el atún es en aceite, usá ese aceite para rehogar: suma sabor.","Unas aceitunas o alcaparras le quedan muy bien.","Para una versión cremosa, agregá 3 cdas de queso crema al final."]},
+
+{id:"c11",tipo:"cena",e:"🍙",n:"Croquetas de arroz",prep:20,coc:15,dif:"Fácil",p:4,
+d:"Una forma riquísima de aprovechar el arroz que sobró: crocantes por fuera y tiernas por dentro.",
+ing:["3 tazas de arroz cocido (frío)","2 huevos","1/2 taza de queso rallado","100 g de queso cremoso o mozzarella (opcional)","2 cdas de perejil picado","Sal y pimienta","# Para rebozar","1 huevo","1 taza de pan rallado","Aceite para freír (o rociador para horno)"],
+pasos:["En un bol, mezclar el arroz con los 2 huevos, el queso rallado, el perejil, sal y pimienta. Si queda muy húmedo, sumar 2 cucharadas de pan rallado.","Con las manos húmedas, tomar porciones del tamaño de un huevo y formar croquetas alargadas. Si usás queso cremoso, poner un cubito en el centro y cerrar.","Batir el huevo restante. Pasar cada croqueta por el huevo y luego por pan rallado.","Llevar 15 minutos a la heladera para que tomen firmeza.","Freír en aceite caliente de 2 a 3 minutos, girándolas, hasta que estén doradas. Escurrir sobre papel de cocina.","Versión al horno: acomodarlas en una placa aceitada, rociarlas con aceite y hornear a 200 °C durante 20 minutos, dando vuelta a la mitad.","Servir con salsa de tomate o una ensalada."],
+tips:["El arroz tiene que estar frío (el del día anterior es ideal): así se compacta mejor.","Sumale atún, jamón o choclo a la mezcla.","Se pueden freezar crudas y freír directo del freezer."]},
+
+{id:"c12",tipo:"cena",e:"🥔",n:"Ensalada tibia de papa y huevo",prep:10,coc:20,dif:"Fácil",p:3,
+d:"Simple, saciante y económica. Una cena liviana que se arma en media hora.",
+ing:["1 kg de papas","4 huevos","2 cebollas de verdeo (o 1/2 cebolla)","2 cdas de perejil picado","3 cdas de aceite","1 cda de vinagre o jugo de limón","2 cdas de mayonesa (opcional)","Sal y pimienta"],
+pasos:["Pelar las papas y cortarlas en cubos de 2 cm. Ponerlas en una olla con agua fría y sal.","Llevar a hervor y cocinar de 10 a 12 minutos, hasta que estén tiernas pero firmes (que no se deshagan al pincharlas).","En otra olla, hervir los huevos 10 minutos. Enfriarlos en agua fría, pelarlos y cortarlos en cuartos.","Picar el verdeo y el perejil.","Colar las papas y, todavía calientes, condimentarlas con aceite, vinagre, sal y pimienta (en caliente absorben mejor el aliño).","Agregar el verdeo, el perejil y, si la usás, la mayonesa. Mezclar con suavidad.","Sumar los huevos y servir tibia."],
+tips:["Si arrancás las papas en agua fría, se cocinan parejo.","Sumale atún, arvejas o zanahoria para hacerla más completa.","También se puede servir fría: dura 2 días en la heladera."]}
+];
+BASE.forEach(r=>r.t=r.prep+r.coc);
+
+const K="recetario_v1";
+let st={saved:[],own:[],skip:{}};
+try{const s=JSON.parse(localStorage.getItem(K));if(s)st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st));return true}catch(e){return false}};
+const all=()=>[...BASE,...st.own];
+const byId=id=>all().find(r=>r.id===id);
+const $=s=>document.querySelector(s);
+const ORDER=["desayuno","almuerzo","merienda","cena"];
+const TIPOS={desayuno:{label:"Desayuno",col:"#c7832a",art:"el desayuno",bg:"#f3e2b8",k:7},almuerzo:{label:"Almuerzo",col:"#c0583a",art:"el almuerzo",bg:"#f6dccb",k:3},merienda:{label:"Merienda",col:"#a8566e",art:"la merienda",bg:"#f2d6d6",k:5},cena:{label:"Cena",col:"#6b7d3e",art:"la cena",bg:"#dbe7d6",k:1}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- Ilustraciones de cada receta (SVG dibujado en código) ----------
+let rnd=Math.random;
+const seed=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))%233280;rnd=()=>(x=(x*9301+49297)%233280)/233280};
+const rr=(a,b)=>a+rnd()*(b-a),f1=n=>(+n).toFixed(1);
+const inE=(cx,cy,rx,ry)=>{const a=rr(0,6.283),d=Math.sqrt(rnd());return[cx+Math.cos(a)*rx*d,cy+Math.sin(a)*ry*d]};
+const E=(cx,cy,rx,ry,f,ex="")=>`<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${rx}" ry="${ry}" fill="${f}" ${ex}/>`;
+const rot=(x,y,a,inner)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${a|0})">${inner}</g>`;
+const SH="rgba(70,35,10,.16)";
+const plate=(c="#fffaf3")=>E(100,82,82,50,SH)+E(100,76,82,50,c)+E(100,76,64,38,"none",'stroke="rgba(0,0,0,.07)" stroke-width="2"');
+const bowl=(rim,inn)=>E(100,83,72,47,SH)+E(100,76,72,47,rim)+E(100,76,60,38,inn);
+const pan=()=>`<rect x="166" y="66" width="40" height="11" rx="5" fill="#2f2a27"/>`+E(100,82,72,47,"rgba(0,0,0,.22)")+E(100,76,72,47,"#3b3532")+E(100,76,62,39,"#4a433f");
+const tray=()=>`<rect x="24" y="34" width="152" height="94" rx="14" fill="${SH}"/><rect x="24" y="28" width="152" height="92" rx="14" fill="#efe7da"/><rect x="33" y="36" width="134" height="76" rx="9" fill="#ddd0bd"/>`;
+const board=()=>`<rect x="20" y="32" width="160" height="96" rx="16" fill="${SH}"/><rect x="20" y="26" width="160" height="94" rx="16" fill="#dca76e" stroke="#c48a52" stroke-width="3"/><path d="M34 52h70M60 96h96M44 74h40" stroke="#c99560" stroke-width="2" stroke-linecap="round"/>`;
+const dots=(n,col,rad,cx,cy,rx,ry)=>{let s="";for(let i=0;i<n;i++){const[x,y]=inE(cx,cy,rx,ry);s+=E(x,y,rad,f1(rad*.8),col)}return s};
+const bits=(n,col,sz,cx,cy,rx,ry)=>{let s="";for(let i=0;i<n;i++){const[x,y]=inE(cx,cy,rx,ry);s+=rot(x,y,rr(0,90),`<rect x="${-sz/2}" y="${-sz*.4}" width="${sz}" height="${f1(sz*.8)}" rx="1.5" fill="${col}"/>`)}return s};
+const noodles=(col,n=16,cx=100,cy=74,rx=34,ry=20)=>{let s=`<g fill="none" stroke-linecap="round">`;for(let i=0;i<n;i++){const[x,y]=inE(cx,cy,rx,ry),w=f1(rr(4,8)),d=`M-21 0q7 -${w} 14 0t14 0t14 0`;s+=rot(x,y,rr(0,180),`<path d="${d}" stroke="#d6a246" stroke-width="5.5"/><path d="${d}" stroke="${col}" stroke-width="3.6"/>`)}return s+"</g>"};
+const egg=(x,y)=>E(x,y,9,6.5,"#fff",'stroke="#eee3d0"')+E(x,y,4.5,3.6,"#f6b21a");
+const tomato=(x,y,s=1)=>E(x,y,10*s,7*s,"#d83a2c")+E(x,y,7.5*s,5*s,"#ef6a4f")+E(x-2*s,y,1.3,1,"#ffe3a0")+E(x+2.5*s,y+1,1.3,1,"#ffe3a0");
+const leaf=(x,y,a,col="#6fa83c",s=1)=>rot(x,y,a,`<ellipse rx="${9*s}" ry="${4*s}" fill="${col}"/><path d="M${-8*s} 0H${8*s}" stroke="rgba(255,255,255,.35)" stroke-width="1"/>`);
+const lemon=(x,y)=>E(x,y,11,8,"#f2c81e")+E(x,y,9,6.3,"#fbeb8a")+`<path d="M${x-8} ${y}h16M${x} ${y-6}v12" stroke="#f2d64a" stroke-width="1"/>`;
+const wedge=(x,y,a)=>rot(x,y,a,`<path d="M-15 6Q0 -12 15 6Z" fill="#f2c14e" stroke="#d6952a" stroke-width="1.6"/>`);
+const drum=(x,y,a)=>rot(x,y,a,`<rect x="10" y="-3" width="20" height="6" rx="3" fill="#f3e6d0"/><circle cx="31" cy="-3" r="4" fill="#f3e6d0"/><circle cx="31" cy="3" r="4" fill="#f3e6d0"/><ellipse rx="22" ry="14" fill="#a85a1c"/><ellipse cx="-3" cy="-3" rx="16" ry="9" fill="#d08a3c"/>`);
+const ball=(x,y)=>E(x,y,9,7,"#7a3f22")+E(x-2,y-2,4,3,"#9c5a33");
+const fork=`<g transform="translate(26 26)" fill="#cfc8be"><rect x="7" y="38" width="6" height="68" rx="3"/><path d="M0 0h3v26h2V0h3v26h2V0h3v26h2V0h3v30q0 14-10 14T0 30z"/></g>`;
+const napkin=c=>`<g transform="rotate(8 302 72)"><rect x="276" y="22" width="56" height="96" rx="6" fill="#fff" opacity=".8"/><rect x="276" y="36" width="56" height="5" fill="${c}" opacity=".55"/><rect x="276" y="46" width="56" height="2" fill="${c}" opacity=".4"/></g>`;
+const bread=(x,y,a,inn="#f3cf7a",cr="#c9873a")=>rot(x,y,a,`<rect x="-21" y="-15" width="42" height="30" rx="9" fill="${cr}"/><rect x="-17" y="-11" width="34" height="22" rx="6" fill="${inn}"/>`);
+const mug=(x,y,liq)=>E(x,y+4,18,12,SH)+`<rect x="${x+11}" y="${y-6}" width="13" height="10" rx="5" fill="none" stroke="#fff" stroke-width="4"/>`+E(x,y,18,12,"#fff")+E(x,y,14,9,liq)+E(x-5,y-3,4,1.8,"rgba(255,255,255,.3)");
+const glass=(x,y,liq)=>E(x,y+4,15,10,SH)+E(x,y,15,10,"#eef4f4")+E(x,y,12,7.6,liq)+`<path d="M${x+3} ${y-1}L${x+14} ${y-26}" stroke="#e0584a" stroke-width="3" stroke-linecap="round"/>`;
+const ban=(x,y)=>E(x,y,5.5,4,"#f7eab0")+E(x,y,2,1.5,"#e2cf86");
+const berry=(x,y)=>E(x,y,6,4.6,"#d8342c")+E(x,y-3.5,3,1.5,"#5e9a34")+E(x-1.5,y,.8,.6,"#ffe3a0")+E(x+2,y+1,.8,.6,"#ffe3a0");
+const lumps=(n,cx,cy,rx,ry)=>Array.from({length:n},()=>{const[x,y]=inE(cx,cy,rx,ry);return E(x,y,f1(rr(8,12)),f1(rr(5,7.5)),"#f6cf45",'stroke="#e8b52c"')}).join("");
+const mate=(x,y)=>E(x,y+4,17,12,SH)+E(x,y,17,12,"#7a4a26")+E(x,y,12,8.4,"#6f9a3a")+dots(10,"#4f7a2a",1,x,y,10,7)+`<path d="M${x+2} ${y}L${x+24} ${y-24}" stroke="#cfcfcf" stroke-width="3.2" stroke-linecap="round"/>`;
+const half=(x,y,a,edge)=>rot(x,y,a,`<path d="M-26 15H26L-26 -21Z" fill="#c9873a"/><path d="M-21 11H14L-21 -13Z" fill="#f0c56e"/><path d="M-26 15H26" stroke="${edge}" stroke-width="4"/>`);
+const ILL={
+d1:["#f6dccb",()=>plate()+bread(76,82,-14,"#e9a845","#b8752a")+bread(104,68,8,"#e9a845","#b8752a")+bread(128,88,22,"#e9a845","#b8752a")+dots(24,"#fffdf6",1.2,102,78,44,24)+dots(16,"#8a4a1f",.9,102,78,44,24)+mug(172,34,"#6b3f22")],
+d2:["#f3e2b8",()=>plate()+bread(64,86,-16)+bread(72,62,12)+lumps(10,124,76,26,18)+dots(14,"#4f7a2a",1.1,124,76,28,18)+dots(8,"#3b3532",.7,124,76,28,18)],
+d3:["#e3ecd6",()=>bowl("#fff","#e9d6ae")+dots(80,"#f6ead0",2,100,76,52,32)+[[84,66],[96,70],[108,66],[120,72],[90,82],[112,84]].map(([x,y])=>ban(x,y)).join("")+dots(16,"#8a4a1f",1,100,76,46,28)+bits(6,"#a86c3a",6,100,76,40,24)],
+d4:["#d8e6ea",()=>board()+glass(78,74,"#f2e2a0")+glass(118,82,"#f2e2a0")+`<path d="M128 44q22 18 44 0q-22 10 -44 0z" fill="#f2c81e" stroke="#c9a21a" stroke-width="1.5"/>`+dots(10,"#efdcae",1.4,98,104,30,8)],
+d5:["#f2d6d6",()=>bowl("#fff","#fbf6ee")+[[82,66],[118,70],[96,88],[112,62],[126,84],[76,84]].map(([x,y])=>berry(x,y)).join("")+[[92,72],[104,78],[86,80],[116,80]].map(([x,y])=>ban(x,y)).join("")+dots(30,"#d9a650",1.5,100,76,46,28)+`<path d="M70 74q20 -10 40 2t32 -4" stroke="#e8a21a" stroke-width="2.5" fill="none" opacity=".8"/>`],
+d6:["#f3e2b8",()=>plate()+E(100,84,44,28,"#a9652a")+E(100,80,44,28,"#d9963f")+E(100,76,44,28,"#b9732c")+E(100,72,44,28,"#d9963f")+E(100,69,42,26,"#eab25a")+`<path d="M84 64q16-12 34 0q6 12-12 14q-24 2-22-14z" fill="#b8601a" opacity=".75"/><rect x="94" y="60" width="16" height="11" rx="2" fill="#fff1a8" stroke="#e8d27a"/>`+ban(70,92)+ban(134,94)],
+d7:["#e8ddf0",()=>plate()+[[72,66],[104,60],[132,72],[86,90],[118,92]].map(([x,y])=>E(x,y+2,16,10,"#a9652a")+E(x,y,15,9.5,"#e0a24e")+dots(5,"#f3dcae",1.2,x,y,10,6)).join("")+ban(100,78)+ban(110,74)+`<path d="M66 64q30 10 70 6" stroke="#e8a21a" stroke-width="2.5" fill="none" opacity=".8"/>`],
+d8:["#f6dccb",()=>plate()+half(84,78,-8,"#f6c21a")+half(120,74,172,"#f6c21a")+leaf(70,96,10,"#7cb342",.8)+mug(172,34,"#c99a6a")],
+m1:["#f3e2b8",()=>plate()+E(100,80,54,34,"#c98a3a")+E(100,75,54,34,"#e9b45e")+E(100,74,50,31,"#f3c86e")+dots(50,"#fffaf0",1.2,100,74,46,28)+`<path d="M100 74L154 74A54 34 0 0 0 134 47Z" fill="#fffaf3"/><path d="M100 74L154 74" stroke="#c98a3a" stroke-width="2"/>`],
+m2:["#f6dccb",()=>board()+`<rect x="34" y="44" width="92" height="54" rx="16" fill="#8f5122"/><rect x="38" y="48" width="84" height="44" rx="13" fill="#c07a36"/><path d="M48 70q34 -10 66 0" stroke="#e0a457" stroke-width="5" fill="none" stroke-linecap="round"/>`+rot(152,72,8,`<rect x="-13" y="-22" width="26" height="44" rx="5" fill="#8f5122"/><rect x="-10" y="-19" width="20" height="38" rx="3" fill="#e9b46a"/>`)+dots(6,"#7a4a22",1.3,152,72,7,15)],
+m3:["#f2d6c2",()=>plate()+half(82,80,-10,"#f7d34a")+half(118,72,170,"#f7d34a")+`<path d="M64 74l30 -18M70 86l30 -18M106 78l26 -16M110 90l26 -16" stroke="#9a5a22" stroke-width="2" opacity=".55"/>`+mug(172,34,"#c99a6a")],
+m4:["#f3e2b8",()=>plate()+[[100,60,-6],[100,78,4],[100,96,-3]].map(([x,y,a])=>rot(x,y,a,`<rect x="-34" y="-9" width="68" height="18" rx="9" fill="#e6bd72"/><rect x="-34" y="-9" width="68" height="7" rx="3.5" fill="#f3d79a"/><ellipse cx="34" cy="0" rx="4" ry="9" fill="#8a4a1f"/><ellipse cx="34" cy="0" rx="2" ry="5" fill="#f3d79a"/>`)).join("")+`<path d="M64 70q18 10 36 0t36 4" stroke="#8a4a1f" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+m5:["#e3ecd6",()=>board()+[[54,58],[90,54],[126,60],[64,94],[100,92],[138,92]].map(([x,y])=>E(x,y+3,16,10,"#b9732c")+E(x,y,16,10,"#e2a85a")+E(x,y-1,12,7,"#f0c47a")+dots(4,"#fff3c4",1.2,x,y-1,8,4)).join("")],
+m6:["#f2d6c2",()=>plate()+[[66,66],[96,58],[128,64],[148,84],[78,90],[110,88],[100,74]].map(([x,y])=>E(x,y+2,15,10,"#a86c36")+E(x,y,14,9,"#d79a55")+dots(5,"#f2dcae",1.2,x,y,9,5)+dots(3,"#6b3f22",1.3,x,y,9,5)).join("")],
+m7:["#e8ddf0",()=>plate()+E(100,80,54,34,"#b97a32")+E(100,75,54,34,"#e0a44e")+E(100,74,50,31,"#f0c06a")+dots(46,"#fffdf8",1.2,100,74,44,27)+E(100,74,15,9,"#fffaf3",'stroke="#c98a3a" stroke-width="2"')],
+m8:["#d8e6ea",()=>plate()+[[70,66],[102,60],[132,72],[84,90],[118,92]].map(([x,y])=>E(x,y+2,19,12,"#b8702a")+E(x,y,18,11,"#e7a64a")+E(x,y,3,2,"#b8702a")+dots(6,"#fffaf0",1.1,x,y,13,7)).join("")+mate(172,36)],
+a1:["#f3e2b8",()=>plate()+noodles("#f6dc8f",18)+dots(40,"#fff6d6",1.6,100,72,38,22)+`<rect x="94" y="62" width="14" height="10" rx="2" fill="#fff1a8" stroke="#e8d27a"/>`],
+a2:["#f6dccb",()=>plate()+E(100,76,52,32,"#c98a2e")+E(100,73,50,30,"#f0b443")+dots(34,"#d3922c",2,100,73,42,24)+`<path d="M100 73L150 73M100 73L120 45" stroke="#c98a2e" stroke-width="2.5"/>`],
+a3:["#f2d6c2",()=>plate()+[[62,86,20],[76,100,-30],[132,98,40],[146,84,-10],[66,62,60]].map(([x,y,a])=>wedge(x,y,a)).join("")+drum(88,66,-20)+drum(124,70,25)+drum(104,92,-5)+lemon(142,58)+dots(16,"#4f7a2a",1.2,100,74,52,30)],
+a4:["#f3e2b8",()=>plate()+E(100,76,56,34,"#e8b23a")+E(100,74,54,32,"#f3c84b")+dots(70,"#fbe08a",1.5,100,74,50,28)+bits(14,"#d8432f",5,100,74,46,26)+bits(10,"#5f9c3a",5,100,74,46,26)+bits(9,"#e9b98a",9,100,74,40,22)],
+a5:["#e3ecd6",()=>plate()+E(132,78,30,22,"#eedbb4")+E(132,76,28,20,"#f7ead0")+`<path d="M120 76q12-10 24 0q-12 8-20 0" stroke="#e8d3aa" stroke-width="2" fill="none"/>`+E(80,78,40,26,"#c97d2a")+E(80,75,38,24,"#e7a443")+dots(40,"#c98632",1.3,80,75,32,19)+lemon(56,52)+leaf(134,66,20,"#5e9a34",.6)],
+a6:["#d8e6ea",()=>bowl("#fff","#f4efe3")+dots(80,"#fffdf6",1.6,100,76,52,32)+bits(12,"#d83a2c",6,100,76,44,26)+dots(18,"#f6cf3a",2,100,76,46,28)+bits(10,"#d9a38f",7,100,76,40,24)+egg(82,70)+egg(118,84)],
+a7:["#f6dccb",()=>board()+E(66,76,32,22,"#b86a26")+E(64,72,29,19,"#e49a48")+dots(16,"#fff3d6",1.4,64,70,22,13)+E(134,76,32,22,"#f0c27a")+leaf(118,74,-20,"#7cb342",1.3)+leaf(150,78,30,"#7cb342",1.3)+E(134,74,26,17,"#6b3a20")+`<rect x="118" y="66" width="30" height="16" rx="2" fill="#f7c948" opacity=".9" transform="rotate(8 133 74)"/>`+tomato(126,72,.8)+tomato(142,78,.8)],
+a8:["#f2d6c2",()=>bowl("#e9d3b5","#7a4a2a")+dots(70,"#5a341c",2,100,76,52,32)+bits(14,"#e8742c",6,100,76,46,28)+bits(8,"#f2d38a",7,100,76,44,26)+leaf(110,66,30,"#5e9a34",.8)],
+a9:["#f3e2b8",()=>plate()+E(100,77,54,33,"#e2ae22")+E(100,75,52,31,"#f3c632")+E(100,73,30,18,"#b8331f")+E(100,72,26,15,"#d2412e")+dots(26,"#fff3c4",1.8,100,72,24,13)+dots(12,"#4f7a2a",1,100,72,30,18)],
+a10:["#f2d6d6",()=>plate()+E(70,80,30,20,"#efe8d8")+dots(40,"#fff",1.4,70,79,26,16)+E(126,74,40,26,"#a8301f")+E(126,72,38,24,"#c63b2a")+[[112,66],[132,64],[146,76],[122,82],[104,78]].map(([x,y])=>ball(x,y)).join("")+dots(10,"#5e9a34",1.1,126,72,34,20)],
+a11:["#e8ddf0",()=>tray()+`<rect x="33" y="36" width="134" height="76" rx="9" fill="#f0c25a"/>`+Array.from({length:6},(_,i)=>`<path d="M40 ${46+i*12}q8 -5 16 0t16 0t16 0t16 0t16 0t16 0t16 0" stroke="#d99a32" stroke-width="2" fill="none"/>`).join("")+dots(20,"#b97422",2,100,74,58,32)],
+a12:["#e3ecd6",()=>plate()+`<path d="M52 70q4-24 36-22q26 2 30 22q2 20-30 24q-30 2-36-24z" fill="#7a3a1f"/><path d="M56 70q4-20 32-19q22 2 26 19q2 16-26 20q-26 2-32-20z" fill="#9a4f2a"/>`+`<path d="M62 60l40 22M60 72l34 18M72 54l36 20" stroke="#5a2a14" stroke-width="3" stroke-linecap="round"/>`+leaf(130,62,20,"#7cb342",1.4)+leaf(146,74,-30,"#8bc34a",1.4)+leaf(128,84,50,"#6fa83c",1.4)+tomato(140,62)+tomato(150,86)+`<path d="M118 70q6-4 12 0" stroke="#c9a2d6" stroke-width="2.5" fill="none"/>`],
+c1:["#e3ecd6",()=>pan()+Array.from({length:14},()=>{const[x,y]=inE(100,76,44,26);return E(x,y,f1(rr(8,13)),f1(rr(5,8)),"#f6cf45",'stroke="#e8b52c"')}).join("")+bits(14,"#7fae4a",6,100,76,46,28)+dots(16,"#fff6d0",1.4,100,76,44,26)],
+c2:["#f3e2b8",()=>plate()+E(100,76,56,35,"#c98a3a")+E(100,74,54,33,"#e0a552","stroke=\"#c98a3a\" stroke-width=\"3\" stroke-dasharray=\"4 3\"")+E(100,73,46,28,"#f2cf6a")+bits(12,"#e8a0a0",7,100,73,40,23)+`<path d="M100 73L154 73A54 33 0 0 0 135 50Z" fill="#fffaf3"/>`],
+c3:["#d8e6ea",()=>bowl("#fff","#e89a3e")+E(100,74,56,34,"#f0a64a")+bits(12,"#e2661f",6,100,75,46,27)+bits(10,"#f6dc8a",7,100,75,46,27)+bits(8,"#78a83d",5,100,75,46,27)+dots(12,"#ffd28a",2,100,75,48,28)],
+c4:["#f6dccb",()=>board()+E(100,76,62,40,"#cf8c45")+E(100,74,60,38,"#e3a85a")+E(100,74,52,32,"#c63b2a")+Array.from({length:10},()=>{const[x,y]=inE(100,74,42,25);return E(x,y,f1(rr(6,9)),f1(rr(4,6)),"#fff6e0")}).join("")+Array.from({length:7},()=>{const[x,y]=inE(100,74,44,26);return E(x,y,3.5,2.6,"#2d2a26")+E(x,y,1.3,1,"#c63b2a")}).join("")+dots(20,"#4f7a2a",1,100,74,48,28)+`<path d="M100 74L162 74M100 74L60 104M100 74L70 46" stroke="#cf8c45" stroke-width="1.5"/>`],
+c5:["#f2d6c2",()=>plate()+[[72,70],[104,84],[132,66]].map(([x,y])=>E(x,y,21,15,"#d9b06a")+E(x,y,18,12.5,"#f6e4b8")+E(x,y,14,9.5,"#7cb342")+E(x+1,y,9,6,"#e7b07a")+E(x-4,y-2,3,2.2,"#d83a2c")+E(x+5,y+3,3,2.2,"#d83a2c")).join("")],
+c6:["#f3e2b8",()=>plate()+`<path d="M46 82Q100 24 154 82Q100 96 46 82Z" fill="#e8ad2c"/><path d="M50 80Q100 28 150 80Q100 92 50 80Z" fill="#f6c94a"/>`+tomato(84,84,.7)+tomato(112,86,.7)+`<path d="M70 84q10 4 20 0" stroke="#fff1b0" stroke-width="3" fill="none"/>`+dots(14,"#4f7a2a",1,100,66,36,12)],
+c7:["#e8ddf0",()=>tray()+[[66,56],[134,56],[66,94],[134,94]].map(([x,y])=>E(x,y,28,17,"#9a6234")+E(x,y-1,22,12,"#f3d77a")+bits(4,"#e8a0a0",6,x,y-1,14,7)+dots(8,"#fff3c4",1.3,x,y-1,16,8)).join("")],
+c8:["#f2d6d6",()=>plate()+noodles("#f6dc8f",18)+E(100,70,26,16,"#a8301f")+E(100,69,24,14,"#d2412e")+dots(10,"#b8331f",2,100,69,18,10)+leaf(104,62,30,"#3f8a35",.8)+leaf(94,64,-40,"#3f8a35",.8)],
+c9:["#e3ecd6",()=>plate()+[[72,68],[124,64],[100,90]].map(([x,y])=>E(x,y,23,15,"#4f7f2e")+E(x,y-1,19,12,"#a9cf6a")+E(x,y-1,14,8.5,"#e8b955")+dots(8,"#c98632",1.2,x,y-1,12,7)).join("")],
+c10:["#d8e6ea",()=>plate()+noodles("#f6dc8f",18)+bits(14,"#d9a38f",7,100,72,36,20)+bits(8,"#d83a2c",5,100,72,38,22)+dots(12,"#4f7a2a",1.1,100,72,40,24)],
+c11:["#f6dccb",()=>plate()+[[70,64,-10],[96,60,10],[82,84,5],[110,82,-15],[128,70,20]].map(([x,y,a])=>rot(x,y,a,`<ellipse rx="16" ry="9" fill="#b8661f"/><ellipse cx="-2" cy="-2" rx="12" ry="6" fill="#e59a45"/>`)).join("")+dots(24,"#c98632",1.1,98,72,40,22)+E(152,54,15,10,"#fff",'stroke="#e6ddd0"')+E(152,53,11,7,"#d2412e")],
+c12:["#e8ddf0",()=>bowl("#fff","#f4efe3")+bits(16,"#f2d58a",13,100,76,44,26)+egg(84,70)+egg(116,72)+egg(100,88)+dots(18,"#6fa83c",1.6,100,76,48,28)+dots(10,"#3b3532",.8,100,76,48,28)]
+};
+const PHOTOS=new Set(BASE.map(r=>r.id));
+function art(r,sq){
+  if(r.img)return`<img src="${r.img}" alt="">`;
+  if(PHOTOS.has(r.id))return`<img src="img/${sq?"t/":""}${r.id}.jpg" alt="${esc(r.n)}" loading="lazy" decoding="async">`;
+  seed(r.id);const s=ILL[r.id];const bg=s?s[0]:(TIPOS[r.tipo]||TIPOS.almuerzo).bg;
+  const body=s?s[1]():plate()+`<text x="100" y="90" font-size="40" text-anchor="middle">${esc(r.e||"🍽")}</text>`;
+  return sq?`<svg viewBox="22 6 156 128" preserveAspectRatio="xMidYMid slice"><rect x="0" width="200" height="140" fill="${bg}"/>${body}</svg>`
+    :`<svg viewBox="0 0 350 140" preserveAspectRatio="xMidYMid slice"><rect width="350" height="140" fill="${bg}"/>${fork}${napkin((TIPOS[r.tipo]||TIPOS.almuerzo).col)}<g transform="translate(75 0)">${body}</g></svg>`;
+}
+function readImg(file){return new Promise((ok,ko)=>{const fr=new FileReader();fr.onerror=ko;fr.onload=()=>{const im=new Image();im.onerror=ko;im.onload=()=>{const m=640,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.72))};im.src=fr.result};fr.readAsDataURL(file)})}
+
+const now=new Date(),dayKey=now.toISOString().slice(0,10),dayNum=Math.floor(now/864e5);
+$("#today").textContent=now.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"});
+const h=now.getHours(),greet=h<12?"¡Buen día!":h<20?"¡Buenas tardes!":"¡Buenas noches!";$("#title").textContent=greet;
+if(st.skip.day!==dayKey)st.skip={day:dayKey,almuerzo:0,cena:0};
+
+function feed(tipo){const pool=BASE.filter(r=>r.tipo===tipo),s=(dayNum*TIPOS[tipo].k)%pool.length;return pool.slice(s).concat(pool.slice(0,s))}
+function isSaved(id){return st.saved.includes(id)||st.own.some(r=>r.id===id)}
+const ingList=r=>r.ing.filter(i=>!i.startsWith("# "));
+const chipTxt=i=>i.replace(/^[\d\/½¼]+\s*(g|kg|cdas?|tazas?|latas?)?\s*(de\s)?/i,"");
+function card(r,feat){const sv=isSaved(r.id);return`
+  <article class="rc ${r.tipo} ${feat?"feat":""}" onclick="openR('${r.id}')">
+    <div class="hero">${art(r)}</div>
+    <button class="fav ${sv?"on":""}" aria-label="Guardar" onclick="event.stopPropagation();toggleSave('${r.id}',this)">${sv?"♥":"♡"}</button>
+    <div class="body">
+      ${feat?`<div class="today" style="color:${TIPOS[r.tipo].col}">La receta de hoy</div>`:""}
+      <h2>${esc(r.n)}</h2>
+      <div class="when">${r.t} min · ${r.p} porciones</div>
+    </div>
+  </article>`}
+function renderHoy(){
+  ORDER.forEach(tipo=>{const [f,...rest]=feed(tipo);
+    $("#p-"+tipo).innerHTML=card(f,true)+`<div class="sec">Más ideas para ${TIPOS[tipo].art}</div>`+rest.map(r=>card(r)).join("");});
+}
+// Almuerzo / Cena: pestañas + deslizamiento
+const pager=$("#pager"),segBtns=[...document.querySelectorAll("#segin button")];
+function curIdx(){return Math.round(pager.scrollLeft/(pager.clientWidth||1))}
+function syncSeg(){const w=pager.clientWidth||1,x=Math.min(3,Math.max(0,pager.scrollLeft/w)),i=Math.round(x);
+  $("#ind").style.transform=`translateX(${x*100}%)`;$("#ind").style.background=TIPOS[ORDER[i]].col;
+  segBtns.forEach((b,j)=>b.classList.toggle("on",j===i));}
+pager.addEventListener("scroll",syncSeg,{passive:true});
+segBtns.forEach(b=>b.onclick=()=>pager.scrollTo({left:+b.dataset.i*pager.clientWidth,behavior:"smooth"}));
+document.addEventListener("keydown",e=>{if($("#ov").classList.contains("on")||!$("#v-hoy").classList.contains("on")||e.target.matches("input,textarea"))return;
+  const i=curIdx();if(e.key==="ArrowRight"&&i<3)segBtns[i+1].click();if(e.key==="ArrowLeft"&&i>0)segBtns[i-1].click();});
+function toggleSave(id,btn){
+  if(st.own.some(r=>r.id===id))return;
+  const adding=!st.saved.includes(id);
+  const src=btn&&(btn.closest(".rc")?.querySelector(".hero")||(btn.closest("#sheet")&&$("#sheet .polaroid"))||btn);
+  const from=src&&src.getBoundingClientRect();
+  if(adding)st.saved.push(id);else{st.saved=st.saved.filter(x=>x!==id);toast("Quitada del libro")}
+  save();renderAll();if($("#ov").classList.contains("on"))openR(id);
+  if(adding)flyToBook(byId(id),from);
+}
+// Animación: la receta vuela al libro de la barra inferior
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+function bumpBook(){$("#bk").animate([{transform:"scale(1)"},{transform:"scale(1.35) rotate(-8deg)"},{transform:"scale(.92)"},{transform:"scale(1)"}],{duration:380,easing:"ease-out"});
+  $("#count").animate([{transform:"scale(.4)"},{transform:"scale(1.3)"},{transform:"scale(1)"}],{duration:320,easing:"ease-out"})}
+function flyToBook(r,from){
+  const nav=document.querySelector("nav"),to=$("#bk").getBoundingClientRect();
+  if(!from||calm.matches||!r){bumpBook();return}
+  nav.classList.add("lift");
+  const c=$("#count"),real=c.textContent,prev=(parseInt(real)||1)-1;c.textContent=prev>0?prev:"";
+  // hojita rayada (56x72) que se dobla en avioncito
+  let lines="";for(let y=-22;y<=32;y+=9)lines+=`<line x1="-27" x2="27" y1="${y}" y2="${y}" stroke="#b8cfe6" stroke-width="1"/>`;
+  const box=document.createElement("div");box.className="plane";
+  box.innerHTML=`<svg viewBox="-70 -70 140 140" width="140" height="140">
+    <polygon id="pl" fill="#fdfbf2" stroke="#d6c8ac" stroke-width="1" stroke-linejoin="round"/>
+    <polygon id="pr" fill="#fdfbf2" stroke="#d6c8ac" stroke-width="1" stroke-linejoin="round"/>
+    <g id="plines">${lines}<line x1="-18" x2="-18" y1="-36" y2="36" stroke="#eea3a3" stroke-width="1.2"/>
+      <path d="M-12 -28h26M-12 -19h18M-12 -1h22M-12 8h14M-12 17h20" stroke="#1f3a8a" stroke-width="2" stroke-linecap="round" opacity=".75"/></g>
+    <line id="crease" x1="0" y1="-40" x2="0" y2="22" stroke="#bfae8c" stroke-width="1.4" opacity="0"/></svg>`;
+  document.body.appendChild(box);
+  const pl=box.querySelector("#pl"),pr=box.querySelector("#pr"),ln=box.querySelector("#plines"),cr=box.querySelector("#crease");
+  const RL=[[0,-36],[-28,-36],[-28,36],[0,36]],PL=[[0,-44],[-5,-30],[-34,26],[0,18]];
+  const mir=a=>a.map(([x,y])=>[-x,y]);const RR=mir(RL),PR=mir(PL);
+  const pts=(A,B,t)=>A.map((q,i)=>(q[0]+(B[i][0]-q[0])*t).toFixed(1)+","+(q[1]+(B[i][1]-q[1])*t).toFixed(1)).join(" ");
+  const mix=(t)=>`rgb(${Math.round(253-(253-232)*t)},${Math.round(251-(251-221)*t)},${Math.round(242-(242-198)*t)})`;
+  const x0=from.left+from.width/2,y0=from.top+from.height/2-10,x1=to.left+to.width/2,y1=to.top+to.height/2;
+  const cx=(x0+x1)/2+(x1>=x0?-60:60),cy=Math.min(y0,y1)-110;
+  const ang=(dx,dy)=>Math.atan2(dy,dx)*180/Math.PI+90,launch=ang(cx-x0,cy-y0);
+  const io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,T1=180,T2=480,T3=1080,t0=performance.now();
+  function frame(now){const e=now-t0;let x=x0,y=y0,rot=0,sc=1,fold=0,op=1;
+    if(e<T1){const k=io(e/T1);sc=.5+.5*k;rot=-6*k;y=y0+10*(1-k)}
+    else if(e<T2){const k=io((e-T1)/(T2-T1));fold=k;rot=-6+(launch+6)*k;sc=1-.12*k}
+    else{const u=Math.min(1,(e-T2)/(T3-T2)),v=io(u),m=1-v;fold=1;
+      x=m*m*x0+2*m*v*cx+v*v*x1;y=m*m*y0+2*m*v*cy+v*v*y1;
+      rot=ang(2*m*(cx-x0)+2*v*(x1-cx),2*m*(cy-y0)+2*v*(y1-cy))+Math.sin(u*Math.PI*2)*7;
+      sc=.88-.6*v;op=u>.82?1-(u-.82)/.18:1}
+    pl.setAttribute("points",pts(RL,PL,fold));pr.setAttribute("points",pts(RR,PR,fold));
+    pr.setAttribute("fill",mix(fold));ln.setAttribute("opacity",Math.max(0,1-fold*1.7));cr.setAttribute("opacity",fold);
+    box.style.opacity=op;box.style.transform=`translate(${x-70}px,${y-70}px) rotate(${rot}deg) scale(${sc})`;
+    if(e<T3)requestAnimationFrame(frame);
+    else{box.remove();c.textContent=real;bumpBook();setTimeout(()=>nav.classList.remove("lift"),450)}}
+  requestAnimationFrame(frame);
+}
+
+
+let filt="todas";
+function renderLibro(){
+  const q=$("#q").value.trim().toLowerCase();
+  let items=[...st.saved.map(byId).filter(Boolean),...st.own];
+  if(TIPOS[filt])items=items.filter(r=>r.tipo===filt);
+  if(filt==="propias")items=st.own.slice();
+  if(q)items=items.filter(r=>(r.n+" "+r.ing.join(" ")).toLowerCase().includes(q));
+  const nb=st.saved.length+st.own.length;$("#count").textContent=nb?(nb>99?"99+":nb):"";
+  $("#list").innerHTML=items.length?items.map(r=>`
+    <button class="item" onclick="openR('${r.id}')"><span class="th">${art(r,true)}</span>
+    <span><b>${esc(r.n)}</b><small>${r.own?"Receta tuya · ":""}${TIPOS[r.tipo].label} · ${r.t} min</small></span></button>`).join("")
+    :`<div class="empty">${q||filt!=="todas"?"No hay recetas que coincidan.":"Tu libro está vacío.<br>Guardá recetas desde <b>Hoy</b> o agregá las tuyas."}</div>`;
+}
+function renderAll(){renderHoy();renderLibro()}
+
+function openR(id){
+  const r=byId(id);if(!r)return;
+  const sh=$("#sheet"),keep=sh.scrollTop,reopen=shState!=="closed";sh.classList.add("paper");
+  const tiempo=r.prep!=null?`Prep. ${r.prep} min · Cocción ${r.coc} min · Total ${r.t} min`:`Tiempo: ${r.t} min`;
+  sh.innerHTML=`<div class="grab"></div><div class="peekhint"><b>︿</b>Deslizá para ver la receta completa</div><button class="x" onclick="closeOv()">✕</button>
+  <div class="pk">${TIPOS[r.tipo].label}${r.dif?" · "+r.dif:""}</div>
+  <h2>${esc(r.n)}</h2>
+  ${r.d?`<p class="desc">${esc(r.d)}</p>`:""}
+  <div class="polaroid">${art(r)}</div>
+  <p class="pmeta">${tiempo}<br>Rinde ${r.p} porcion${r.p>1?"es":""}</p>
+  <h3>Ingredientes</h3>
+  <ul class="ing">${r.ing.map(i=>i.startsWith("# ")?`<li class="sub">${esc(i.slice(2))}:</li>`:`<li onclick="this.classList.toggle('done')">${esc(i)}</li>`).join("")}</ul>
+  <h3>Preparación</h3>
+  <ol class="steps">${r.pasos.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
+  ${r.tips&&r.tips.length?`<h3><span class="mark">Consejos</span></h3><ul class="tips">${r.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
+  <div class="row acts">
+  ${r.own?`<button class="btn grow" onclick="openForm('${r.id}')">✎ Editar</button><button class="btn" onclick="delOwn('${r.id}')">🗑 Borrar</button>`
+   :`<button class="btn grow ${isSaved(r.id)?"saved":"pri"}" onclick="toggleSave('${r.id}',this)">${isSaved(r.id)?"✓ En mi libro (quitar)":"♡ Guardar en mi libro"}</button>`}
+  </div>`;
+  if(reopen&&shState==="full"){sh.scrollTop=keep}else openSheet("peek");
+}
+// --- Hoja: tarjeta (peek) -> receta completa (full) -> cerrar
+const ovEl=$("#ov"),shEl=$("#sheet");let shState="closed",SH_H=0,PEEK=0,drag=null;
+function geo(){SH_H=shEl.offsetHeight;PEEK=Math.min(Math.round(innerHeight*.6),540);shEl.style.setProperty("--peekh",PEEK+"px")}
+function yOf(s){return s==="full"?0:s==="peek"?SH_H-PEEK:SH_H}
+function setY(y,anim){shEl.classList.toggle("drag",!anim);shEl.style.transform=`translateY(${y}px)`;
+  ovEl.style.transition=anim?"background .4s":"none";ovEl.style.background=`rgba(40,25,15,${(.5*Math.max(0,Math.min(1,(SH_H-y)/PEEK))).toFixed(3)})`}
+function goTo(s){shState=s;shEl.classList.toggle("full",s==="full");if(s!=="full")shEl.scrollTop=0;setY(yOf(s),true);
+  if(s==="closed")setTimeout(()=>{if(shState==="closed")ovEl.classList.remove("on")},400)}
+function openSheet(s){const was=shState;ovEl.classList.add("on");geo();if(was==="closed"){setY(SH_H,false);shEl.offsetHeight}goTo(s)}
+function closeOv(){goTo("closed")}
+ovEl.onclick=e=>{if(e.target===ovEl)closeOv()};
+function dStart(y,t){if(shState==="closed"||t.closest("button,input,textarea,select,label,form"))return;drag={y0:y,base:yOf(shState),moved:false,on:shState==="peek",t}}
+function dMove(y,e){if(!drag)return;let dy=y-drag.y0;
+  if(!drag.on){if(shState==="full"&&shEl.scrollTop<=0&&dy>8){drag.on=true;drag.y0=y;dy=0}else return}
+  if(Math.abs(dy)>5)drag.moved=true;setY(Math.max(0,drag.base+dy),false);if(e.cancelable)e.preventDefault()}
+function dEnd(y){if(!drag)return;const d=drag;drag=null;
+  if(!d.on||!d.moved){if(shState==="peek"&&!d.moved)goTo("full");return}
+  const dy=y-d.y0,ny=d.base+dy;
+  if(shState==="peek")goTo(dy<-50?"full":dy>70?"closed":"peek");
+  else goTo(dy>70?(ny>SH_H-PEEK+90?"closed":"peek"):"full")}
+shEl.addEventListener("touchstart",e=>dStart(e.touches[0].clientY,e.target),{passive:true});
+shEl.addEventListener("touchmove",e=>dMove(e.touches[0].clientY,e),{passive:false});
+shEl.addEventListener("touchend",e=>dEnd(e.changedTouches[0].clientY));
+let lastTouch=0;shEl.addEventListener("touchstart",()=>lastTouch=Date.now(),{passive:true});
+shEl.addEventListener("mousedown",e=>{if(Date.now()-lastTouch>800)dStart(e.clientY,e.target)});
+addEventListener("mousemove",e=>{if(drag&&Date.now()-lastTouch>800)dMove(e.clientY,e)});
+addEventListener("mouseup",e=>{if(drag&&Date.now()-lastTouch>800)dEnd(e.clientY)});
+shEl.addEventListener("wheel",e=>{if(shState==="peek"&&e.deltaY>0){e.preventDefault();goTo("full")}},{passive:false});
+addEventListener("resize",()=>{if(shState!=="closed"){geo();setY(yOf(shState),false)}});
+let pendingDel=null;
+function delOwn(id){
+  if(pendingDel!==id){pendingDel=id;toast("Tocá Borrar otra vez para confirmar");setTimeout(()=>pendingDel=null,3000);return}
+  st.own=st.own.filter(r=>r.id!==id);save();closeOv();renderAll();toast("Receta borrada");
+}
+
+function openForm(id){
+  const r=id?byId(id):{n:"",tipo:ORDER[curIdx()]||"almuerzo",e:"🍽",t:30,p:2,ing:[],pasos:[]};
+  $("#sheet").classList.remove("paper");
+  $("#sheet").innerHTML=`<button class="x" onclick="closeOv()">✕</button>
+  <h2>${id?"Editar receta":"Nueva receta"}</h2>
+  <form id="fm">
+    <label>Nombre</label><input name="n" required value="${esc(r.n)}" placeholder="Ej: Fideos de la abuela">
+    <div class="two">
+      <div><label>Comida</label><select name="tipo">${ORDER.map(t=>`<option value="${t}" ${r.tipo===t?"selected":""}>${TIPOS[t].label}</option>`).join("")}</select></div>
+      <div><label>Minutos</label><input name="t" type="number" min="1" value="${r.t}"></div>
+      <div><label>Porciones</label><input name="p" type="number" min="1" value="${r.p}"></div>
+    </div>
+    <label>Descripción <span class="hint">(opcional)</span></label><input name="d" value="${esc(r.d||"")}" placeholder="Una línea sobre la receta">
+    <label>Foto <span class="hint">(opcional — sacala o elegila de tu galería)</span></label>
+    <div class="ph" id="ph"></div><input type="file" id="phf" accept="image/*" hidden>
+    <button type="button" class="btn" id="phx" style="margin-top:6px;display:none">Quitar foto</button>
+    <label>Ingredientes <span class="hint">— uno por línea</span></label><textarea name="ing" required placeholder="2 huevos&#10;1 cebolla">${esc(r.ing.join("\n"))}</textarea>
+    <label>Pasos <span class="hint">— uno por línea</span></label><textarea name="pasos" required placeholder="Picar la cebolla&#10;Batir los huevos">${esc(r.pasos.join("\n"))}</textarea>
+    <label>Consejos <span class="hint">(opcional — uno por línea)</span></label><textarea name="tips" placeholder="Queda mejor al día siguiente">${esc((r.tips||[]).join("\n"))}</textarea>
+    <button class="btn pri" style="width:100%;margin-top:16px" type="submit">${id?"Guardar cambios":"Agregar a mi libro"}</button>
+  </form>`;
+  $("#sheet").scrollTop=0;openSheet("full");
+  let fImg=r.img||null;
+  const showPh=()=>{$("#ph").innerHTML=fImg?`<img src="${fImg}" alt="">`:"<span>📷 Tocá para agregar una foto</span>";$("#phx").style.display=fImg?"inline-block":"none"};showPh();
+  $("#ph").onclick=()=>$("#phf").click();
+  $("#phx").onclick=()=>{fImg=null;showPh()};
+  $("#phf").onchange=async e=>{const file=e.target.files[0];if(!file)return;$("#ph").innerHTML="<span>Procesando…</span>";
+    try{fImg=await readImg(file)}catch(err){toast("No se pudo leer esa imagen")}showPh()};
+  $("#fm").onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target),L=k=>f.get(k).split("\n").map(s=>s.trim()).filter(Boolean);
+    const nr={id:id||"u"+Date.now(),own:true,n:f.get("n").trim(),tipo:f.get("tipo"),e:r.e||"🍽",img:fImg,t:+f.get("t")||30,p:+f.get("p")||2,ing:L("ing"),pasos:L("pasos"),d:f.get("d").trim(),tips:L("tips")};
+    if(id)st.own=st.own.map(x=>x.id===id?nr:x);else st.own.push(nr);
+    let msg=id?"Cambios guardados":"Receta agregada 📖";
+    if(!save()&&nr.img){nr.img=null;save();msg="Receta guardada, pero la foto no entró (sin espacio)"}
+    renderAll();openR(nr.id);toast(msg);};
+}
+$("#addBtn").onclick=()=>openForm();
+$("#q").oninput=renderLibro;
+$("#filters").onclick=e=>{const b=e.target.closest(".f");if(!b)return;filt=b.dataset.f;document.querySelectorAll(".f").forEach(x=>x.classList.toggle("on",x===b));renderLibro()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+  const lib=b.dataset.v==="libro";$("#addBtn").classList.toggle("off",lib);$("#title").textContent=lib?"Mi libro de recetas":greet;$("#sub").textContent=lib?"Lo que guardaste y tus propias recetas":"¿Qué cocinamos hoy?";
+});
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOv()});
+renderAll();
+// Por la tarde-noche abre directamente en Cena
+requestAnimationFrame(()=>{const i=h<5?3:h<11?0:h<15?1:h<19?2:3;pager.scrollLeft=i*pager.clientWidth;syncSeg();});
+window.addEventListener("resize",()=>{const i=segBtns.findIndex(b=>b.classList.contains("on"));pager.scrollLeft=i*pager.clientWidth;syncSeg()});
+// Pantalla de inicio
+(()=>{const sp=document.getElementById("splash");if(!sp)return;let gone=false;
+  const hide=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),450)};
+  setTimeout(hide,calm.matches?600:1900);sp.addEventListener("click",hide)})();
+</script>
+</body>
+</html>
