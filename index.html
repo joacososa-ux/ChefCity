@@ -1092,7 +1092,7 @@ function cover(g,c=""){const k=typeof g==="string"?g:(g.icon||EMAP[g.emoji]||"ol
 // ================= Cuentas, amigos y recetarios =================
 // PROTOTIPO: el "servidor" está simulado en este dispositivo (localStorage).
 // Cada función de API equivale a una llamada a Supabase/Firebase: al conectar uno real, se reemplaza solo este bloque.
-const DBK="chefcity_db_v1",SK="chefcity_sesion";
+const APP_V="10.12-b";const DBK="chefcity_db_v1",SK="chefcity_sesion";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const uidGen=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const COLS=["#c0583a","#6b7d3e","#c7832a","#a8566e","#4f7a8a","#8a5a3c","#7a5aa8","#3e7d64"];
@@ -1107,7 +1107,8 @@ function seedDB(){const now=Date.now(),users={};
   const groups={g1:{id:"g1",name:"Domingos en familia",icon:"fideos",owner:"d1",members:["d1","d2","d3"],at:now-864e5*9,recipes:[
     {rid:"x1",ref:pick("almuerzo")[2].id,by:"d1",at:now-864e5*4},{rid:"x2",ref:pick("merienda")[1].id,by:"d3",at:now-864e5*2},{rid:"x3",ref:pick("cena")[4].id,by:"d2",at:now-36e5*5}]}};
   return{v:1,users,reqs,groups}}
-function dbLoad(){let db=null;try{db=JSON.parse(localStorage.getItem(DBK))}catch(e){}if(!db||!db.users){db=seedDB();dbSave(db)}return db}
+function dbLoad(){let db=null;try{db=JSON.parse(localStorage.getItem(DBK))}catch(e){}if(!db||!db.users){db=seedDB();dbSave(db)}
+  if(db.reqs.some(r=>r.welcome&&r.st==="pend")){db.reqs=db.reqs.filter(r=>!(r.welcome&&r.st==="pend"));dbSave(db)}return db}
 function dbSave(db){try{localStorage.setItem(DBK,JSON.stringify(db));return true}catch(e){return false}}
 const meId=()=>localStorage.getItem(SK);
 const pub=u=>u&&{id:u.id,name:u.name,user:u.user,c:u.c,demo:!!u.demo,email:u.email};
@@ -1119,7 +1120,7 @@ const API={
   async signUp({name,email,pw}){await sleep(300);const db=dbLoad();email=email.trim().toLowerCase();
     if(Object.values(db.users).some(u=>u.email===email))throw"Ya hay una cuenta con ese email.";
     const salt=Math.random().toString(36).slice(2),u={id:uidGen("u"),name:name.trim(),email,user:null,salt,ph:await hashPw(pw,salt),c:COLS[Math.floor(Math.random()*COLS.length)],at:Date.now()};
-    db.users[u.id]=u;db.reqs.push({id:uidGen("r"),from:"d1",to:u.id,st:"pend",at:Date.now(),welcome:true});
+    db.users[u.id]=u;
     if(!dbSave(db))throw"No hay espacio en el dispositivo.";localStorage.setItem(SK,u.id);return pub(u)},
   async signIn(login,pw){await sleep(300);const db=dbLoad();login=login.trim().toLowerCase().replace(/^@/,"");
     const u=Object.values(db.users).find(u=>u.email===login||u.user===login);if(!u)throw"No encontramos una cuenta con ese email o usuario.";
@@ -1194,8 +1195,8 @@ function renderAuth(){const c=$("#acard");
     <p class="aerr" id="aerr"></p>
     <button class="btn pri abtn" type="submit">${login?"Entrar":"Crear cuenta"}</button>
   </form>
-  ${login?`<p class="ademo">¿Querés probar? Entrá con <b>@martina.cocina</b> y la contraseña <b>demo1234</b>.</p>`:`<p class="ademo">Al crear tu cuenta vas a poder armar recetarios y compartir recetas con tu gente.</p>`}
-  <p class="aproto">Prototipo: las cuentas se guardan solo en este dispositivo.</p>`;
+  ${login?"":`<p class="ademo">Al crear tu cuenta vas a poder armar recetarios y compartir recetas con tu gente.</p>`}
+  <p class="aproto">Prototipo: las cuentas se guardan solo en este dispositivo. · v${APP_V}</p>`;
   c.querySelector(".atabs").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.m!==authMode){authMode=b.dataset.m;renderAuth()}};
   $("#af").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target),err=$("#aerr"),btn=ev.target.querySelector(".abtn");err.textContent="";
     const email=(f.get("email")||"").trim(),pw=f.get("pw")||"";
@@ -1236,7 +1237,7 @@ function enter(u){loadUserState(u.id);greet=greet0.replace(/!$/,`, ${firstName(u
   $("#meBtn").innerHTML=av(u);$("#meBtn").hidden=false;curGroup=null;renderAll();renderSocial();setView(curView||"hoy")}
 function boot(){const u=API.me();if(u&&u.user){enter(u)}else{if(u)API.signOut();renderAll();showAuth("login")}}
 function profileMenu(){const u=API.me();if(!u)return;
-  sheetMenu(`${av(u,"lg")}<span><b>${esc(u.name)}</b><small>@${esc(u.user)} · ${esc(u.email)}</small></span>`,[
+  sheetMenu(`${av(u,"lg")}<span><b>${esc(u.name)}</b><small>@${esc(u.user)} · ${esc(u.email)}<br>ChefCity v${APP_V}</small></span>`,[
     [ic("at"),"Cambiar nombre de usuario",()=>{const sh=$("#sheet");sh.classList.remove("paper");sh.innerHTML=`<button class="x" onclick="closeOv()">${ic("close")}</button><h2>Nombre de usuario</h2><p class="asub" style="text-align:left">Tus amigos te buscan con este nombre.</p><div id="upick2"></div>`;
       openSheet("full");const box=$("#upick2");box.id="upick";userPicker(box,u,"Guardar",()=>{closeOv();toast("Nombre de usuario actualizado");renderSocial()})}],
     [ic("share"),"Compartir mi usuario",()=>shareText(`Agregame en ChefCity: @${u.user}`)],
