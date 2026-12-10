@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ChefCity</title>
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
@@ -441,6 +441,10 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
 .paper .acts{margin-top:var(--ln);font-family:Inter,sans-serif}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
+
+/* Sin zoom: iOS agranda la pantalla al enfocar campos con letra menor a 16px */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+input,textarea,select,.search,.sheet input,.sheet textarea,.sheet select{font-size:16px!important}
 </style>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div><div id="undo"><span id="undoT"></span><button id="undoB">Deshacer</button></div><div id="mn"><div class="mbox" id="mbox"></div></div>
@@ -1363,6 +1367,10 @@ $("#meBtn").onclick=profileMenu;
 $("#amg").addEventListener("click",friendAction);
 $("#glist").addEventListener("click",e=>{const c=e.target.closest(".gcard");if(c){openGroup(c.dataset.gid);return}const it=e.target.closest(".gi");if(it)openGR(it.dataset.rid)});
 longPress($("#glist"),".gi",grItemMenu);
+
+// Bloquear el zoom con dos dedos (Safari en iPhone ignora user-scalable=no); el doble toque lo frena touch-action
+["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 boot();
 // Por la tarde-noche abre directamente en Cena
 requestAnimationFrame(()=>{const i=h<5?3:h<11?0:h<15?1:h<19?2:3;pager.scrollLeft=i*pager.clientWidth;syncSeg();});
